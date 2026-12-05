@@ -24,6 +24,7 @@ import { waChallenge, waCounter, waConfirmed, waReminder, waDraw, waNudge, waCan
 import { okNation } from '../lib/countries.mjs';
 
 
+const NUDGE_ON = true;         // rivales sugeridos cada semana (plantilla 'rivales_semana')
 const NUDGE_DAYS = 7;            // rivales sugeridos por WhatsApp a quien lleva estos días sin jugar (como mucho 1 por semana)
 const PROMO_MATCHES = 5;         // promoción de estreno: los primeros retos aceptados llevan pista y bolas gratis (insignia en el partido)
 const promoUsed = (sql) => sql`select count(*)::int as n from challenges where promo and status in ('accepted','done')`.then(([r]) => r.n);
@@ -564,8 +565,9 @@ on('GET', 'player/:id', async ({ req, params }) => {
   try {
     const fb = await sql`select count(*)::int as n, coalesce(sum((tags @> '{fair}')::int), 0)::int as fair, coalesce(sum((tags @> '{punctual}')::int), 0)::int as punctual,
       coalesce(sum((tags @> '{vibe}')::int), 0)::int as vibe, coalesce(sum((tags @> '{great}')::int), 0)::int as great from match_feedback where ratee = ${id}`;
-    if (fb[0] && fb[0].n >= 3) badges = FB_TAGS.map((t) => [t, fb[0][t]]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+    if (fb[0] && fb[0].n >= 3) badges = FB_TAGS.map((t) => [t, fb[0][t]]).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 3);
   } catch (e) {}
+  const cancels = await cancelsOf(sql, id, st.S);
   const row = [...st.qualified, ...st.others].find((r) => r.id === id) || { pts: 0, pj: 0, won: 0, pos: null, zone: null, missing: st.S.min_matches };
   const out = {
     player: {
@@ -574,6 +576,7 @@ on('GET', 'player/:id', async ({ req, params }) => {
       photo_v: p.photo_v, ageTag: R.ageTag(ageOf(p)), since: String(p.created_at.toISOString?.() || p.created_at).slice(0, 10),
       pos: row.pos, zone: row.zone, pts: row.pts, pj: row.pj, won: row.won, missing: row.missing ?? 0,
       provisional: (st.count[id] || 0) < R.PROV_MATCHES, matches_total: st.count[id] || 0, injured: injuredUntil(p), nat: natOf(p), badges,
+      cancels, flaky: flaky(cancels, st.count[id] || 0),
     },
     recent: recent.map((m) => {
       const mine = m.p1 === id;
@@ -707,7 +710,11 @@ on('GET', 'retos', async ({ req }) => {
       (select count(*) from chat h where h.challenge_id = c.id)::int as msgs,
       (select h.body from chat h where h.challenge_id = c.id order by h.id desc limit 1) as last_msg,
       (select h.sender is null from chat h where h.challenge_id = c.id order by h.id desc limit 1) as last_sys,
-      exists (select 1 from match_feedback f join matches mm on mm.id = f.match_id where mm.challenge_id = c.id and f.rater = ${uid}) as fb_done, b.full_name as challenged_name, a.photo_v as challenger_pv, b.photo_v as challenged_pv,
+      exists (select 1 from match_feedback f join matches mm on mm.id = f.match_id where mm.challenge_id = c.id and f.rater = ${uid}) as fb_done,
+      (select count(*) from challenges x where x.cancelled_by = (case when c.challenger = ${uid} then c.challenged else c.challenger end)
+         and x.play_at >= (select starts_on from season limit 1))::int as rival_cancels,
+      (select count(*) from matches x where x.status = 'confirmed' and x.master_id is null and x.played_on >= (select starts_on from season limit 1)
+         and (case when c.challenger = ${uid} then c.challenged else c.challenger end) in (x.p1, x.p2))::int as rival_played, b.full_name as challenged_name, a.photo_v as challenger_pv, b.photo_v as challenged_pv,
       m.id as match_id, m.status as match_status, m.sets as match_sets, m.reported_by as match_reporter, m.winner as match_winner,
       m.p1 as match_p1, m.p1_before as match_p1b, m.p1_after as match_p1a, m.p2_before as match_p2b, m.p2_after as match_p2a
     from challenges c join players a on a.id = c.challenger join players b on b.id = c.challenged
@@ -729,7 +736,8 @@ on('GET', 'retos', async ({ req }) => {
       id: Number(c.id), status: c.status, play_at: c.play_at, message: c.message, counters: c.counters, walkover: c.walkover, promo: !!c.promo,
       postpone: c.post_at ? { at: c.post_at, byMe: c.post_by === me.id, reason: c.post_reason } : null,
       myDuty: dutyOf(c, me.id), lateCancel: lateCancel(c) && S.phase === 'regular', unread: c.unread, msgs: c.msgs, lastMsg: c.last_msg, lastSys: !!c.last_sys, fbDone: !!c.fb_done, updated_at: c.updated_at, chatOpen: chatOpen(c),
-      rival: { id: iAmChallenger ? c.challenged : c.challenger, name: iAmChallenger ? c.challenged_name : c.challenger_name, photo_v: iAmChallenger ? c.challenged_pv : c.challenger_pv },
+      rival: { id: iAmChallenger ? c.challenged : c.challenger, name: iAmChallenger ? c.challenged_name : c.challenger_name, photo_v: iAmChallenger ? c.challenged_pv : c.challenger_pv,
+        cancels: c.rival_cancels, flaky: flaky(c.rival_cancels, c.rival_played) },
       iAmChallenger, myTurn: c.status === 'pending' && c.proposed_by !== me.id,
       canReport: c.status === 'accepted' && c.play_at.slice(0, 10) <= today && !c.match_id && S.phase === 'regular',
       match: c.match_id ? { id: Number(c.match_id), status: c.match_status, score: R.fmtSets(c.match_sets, !iAmChallenger),
@@ -899,7 +907,7 @@ async function respond(sql, id, me, action, body, out) {
    Cualquiera de los dos puede cancelar. Un partido aceptado que se cancela con menos de
    LATE_CANCEL_H horas (o ya pasada la hora) cuenta como derrota 6-0 6-0 para quien cancela.
    El club puede cancelar cualquier partido sin penalización. */
-const LATE_CANCEL_H = 2;
+const LATE_CANCEL_H = 6;
 const minsTo = (playAt) => (Date.parse(String(playAt).slice(0, 16).replace(' ', 'T') + ':00Z') - Date.parse(madridNow().replace(' ', 'T') + ':00Z')) / 60000;
 const lateCancel = (c) => c.status === 'accepted' && minsTo(c.play_at) < LATE_CANCEL_H * 60;
 /** Mensaje del sistema en el chat; quien lo provoca ya lo ha «leído» (no le cuenta como nuevo). */
@@ -907,6 +915,14 @@ async function sysChat(tx, chId, text, actorId = null) {
   await tx`insert into chat (challenge_id, sender, body) values (${chId}, null, ${text})`;
   if (actorId) await tx`update challenges set seen_a = case when challenger = ${actorId} then now() else seen_a end,
     seen_b = case when challenged = ${actorId} then now() else seen_b end where id = ${chId}`;
+}
+
+/** «Cancela a menudo»: 3 o más partidos aceptados cancelados por él, o 2 si ha jugado poco (no más del doble). */
+const flaky = (cancels, played) => cancels >= 3 || (cancels >= 2 && cancels * 2 >= played);
+/** Partidos aceptados que ha cancelado esta temporada (0 si aún no existe la columna). */
+async function cancelsOf(sql, id, S) {
+  try { const [r] = await sql`select count(*)::int as n from challenges where cancelled_by = ${id} and play_at >= ${String(S.starts_on)}::date`; return r.n; }
+  catch (e) { return 0; }
 }
 
 async function cancelChallenge(sql, id, me, { admin = false, acceptLoss = false } = {}, out) {
@@ -934,13 +950,14 @@ async function cancelChallenge(sql, id, me, { admin = false, acceptLoss = false 
       const sets = iAmP1 ? [[0, 6], [0, 6]] : [[6, 0], [6, 0]];
       const [m] = await tx`insert into matches (challenge_id, p1, p2, sets, winner, walkover, reported_by, played_on)
         values (${id}, ${c.challenger}, ${c.challenged}, ${tx.json(sets)}, ${winner}, true, ${me.id}, ${c.play_at.slice(0, 10)}) returning *`;
-      await tx`update challenges set walkover = true, responded_by = ${me.id} where id = ${id}`;
+      await tx`update challenges set walkover = true, responded_by = ${me.id}, cancelled_by = ${me.id} where id = ${id}`;
       await sysChat(tx, id, `${name} ha cancelado con menos de ${LATE_CANCEL_H} horas: el partido cuenta como 6-0 6-0 para su rival.`, me && me.id);
       await confirmMatch(tx, m, out);
       res = { status: 'done', walkover: true };
     } else {
       const st = admin || c.challenger === me.id || c.status === 'accepted' ? 'cancelled' : 'rejected';
-      await tx`update challenges set status = ${st}, responded_by = ${admin ? null : me.id}, post_at = null, post_by = null, post_reason = null, updated_at = now() where id = ${id}`;
+      await tx`update challenges set status = ${st}, responded_by = ${admin ? null : me.id}, cancelled_by = ${!admin && c.status === 'accepted' ? me.id : null},
+        post_at = null, post_by = null, post_reason = null, updated_at = now() where id = ${id}`;
       await sysChat(tx, id, c.status === 'accepted' ? `${name} ha cancelado el partido.` : `${name} ha cancelado el reto.`, admin ? null : me.id);
       res = { status: st };
     }
@@ -1864,7 +1881,7 @@ export async function runCron() {
   log.nudged = 0;
   const S = await season(sql);
   const today = madridToday();
-  if (hourMadrid === 18 && S.phase === 'regular' && today >= addDays(String(S.starts_on), NUDGE_DAYS) && today <= String(S.ends_on)) {
+  if (NUDGE_ON && hourMadrid === 18 && S.phase === 'regular' && today >= addDays(String(S.starts_on), NUDGE_DAYS) && today <= String(S.ends_on)) {
     const idle = await sql`select p.*, greatest(p.created_at::date,
         coalesce((select max(m.played_on) from matches m where m.status <> 'annulled' and (m.p1 = p.id or m.p2 = p.id)), '1970-01-01'),
         coalesce((select max(c.updated_at)::date from challenges c where c.challenger = p.id or c.challenged = p.id), '1970-01-01')) as last_act

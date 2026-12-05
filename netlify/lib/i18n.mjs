@@ -471,7 +471,7 @@ const EN = {/*DICT*/
   "Las pistas se reservan en el club, como siempre.": "Courts are booked at the club, as usual.",
   "Elige si llevas tú las bolas o reservas tú la pista.": "Choose whether you bring the balls or book the court.",
   "Tu rival ya lo ha elegido. Míralo en el reto.": "Your opponent has already chosen. Check the challenge.",
-  "Quedan menos de 2 horas: si cancelas ahora, pierdes 6-0 6-0.": "Less than 2 hours to go: if you cancel now, you lose 6-0 6-0.",
+  "Quedan menos de 6 horas: si cancelas ahora, pierdes 6-0 6-0.": "Less than 6 hours to go: if you cancel now, you lose 6-0 6-0.",
   "Este partido ya no está abierto.": "This match is no longer open.",
   "Elige el motivo: mal tiempo o acuerdo mutuo.": "Choose the reason: bad weather or mutual agreement.",
   "Solo se puede posponer un partido aceptado.": "Only an accepted match can be postponed.",
