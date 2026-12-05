@@ -484,6 +484,9 @@ details.adm summary::-webkit-details-marker{display:none}
 .fbadges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
 .fbadges>span{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--ink)}
 .fbadges b{color:var(--muted);font-weight:700}
+.fbadges .warn{background:var(--orange-soft);border-color:rgba(227,91,42,.35);color:#B2431B}
+.fbadges .warn b{color:#B2431B}
+.flaky-note{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--orange-soft);color:#B2431B;font-size:13.5px;font-weight:600}
 .linkbtn.subtle{font-size:13px;color:var(--muted)}
 .mrow .rate{flex:none;font-size:13px;margin-right:8px;color:var(--orange)}
 .actdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
@@ -1428,6 +1431,10 @@ const EN = {/*DICT*/
   "Los niveles y la clasificación ya están actualizados.": "Levels and standings have been updated.",
   "No se ha podido hacer": "That couldn't be done",
   "Abrir la app": "Open the app",
+  "Cancela a menudo": "Often cancels",
+  "Si cancelas a menudo, tu perfil lo muestra.": "If you cancel often, your profile shows it.",
+  "Partidos aceptados que ha cancelado esta temporada": "Accepted matches cancelled this season",
+  "* ha cancelado # partidos esta temporada.": "$1 has cancelled $2 matches this season.",
   "Actividad:": "Activity:",
   "el club ve cuándo entraste por última vez y cuántos días has entrado, solo para organizar la liga. Los demás jugadores no lo ven.": "the club can see when you last opened the app and on how many days, only to run the league. Other players can't see it.",
   "Desde el día 30, punto extra si ganas a alguien 5 o más niveles por encima.": "From day 30, an extra point if you beat someone 5+ levels above you.",
@@ -1445,14 +1452,14 @@ const EN = {/*DICT*/
   "puntos (# si es 2-1)": "points ($1 if 2-1)",
   "punto (# si ganas un set)": "point ($1 if you win a set)",
   "El nivel, calculado con un 6-4 6-4: cada set y cada juego que le ganes también suma.": "Level calculated with a 6-4 6-4: every set and game you take also counts.",
-  "Jugar siempre suma: aunque pierdas, te llevas puntos. Si pierdes porque cancelaste con menos de 2 horas, 0. Los puntos solo dependen del resultado; ni la edad ni tu valoración inicial cambian estos números.": "Playing always counts: even if you lose, you get points. If you lose because you cancelled less than 2 hours ahead, 0. Points depend only on the result; neither age nor your initial rating changes them.",
+  "Jugar siempre suma: aunque pierdas, te llevas puntos. Si pierdes porque cancelaste con menos de 6 horas, 0. Los puntos solo dependen del resultado; ni la edad ni tu valoración inicial cambian estos números.": "Playing always counts: even if you lose, you get points. If you lose because you cancelled less than 6 hours ahead, 0. Points depend only on the result; neither age nor your initial rating changes them.",
   "Ganas 6-4 6-4: 5 puntos.": "Win 6-4 6-4: 5 points.",
   "Ganas 6-4 3-6 10-7: 4 puntos.": "Win 6-4 3-6 10-7: 4 points.",
   "Pierdes 6-4 3-6 7-10: 2 puntos, porque le has quitado un set.": "Lose 6-4 3-6 7-10: 2 points, because you took a set.",
   "Pierdes 4-6 3-6: 1 punto.": "Lose 4-6 3-6: 1 point.",
   "Tienes nivel 64 y ganas 2-0 a alguien de nivel 71: 5 puntos, más 1 extra porque te saca 7 niveles. Total, 6.": "You're level 64 and beat someone at level 71 2-0: 5 points, plus 1 extra because they're 7 levels above. Total, 6.",
   "Ganas 2-0: 5 puntos. Ganas 2-1: 4. Pierdes 1-2: 2. Pierdes 0-2: 1.": "Win 2-0: 5 points. Win 2-1: 4. Lose 1-2: 2. Lose 0-2: 1.",
-  "Si pierdes por cancelar con menos de 2 horas: 0 puntos (tu rival se lleva 5).": "If you lose by cancelling less than 2 hours ahead: 0 points (your opponent gets 5).",
+  "Si pierdes por cancelar con menos de 6 horas: 0 puntos (tu rival se lleva 5).": "If you lose by cancelling less than 6 hours ahead: 0 points (your opponent gets 5).",
   "Completo": "Full",
   "Las 4 pistas están ocupadas": "All 4 courts are taken",
   "No hay pista": "No court available",
@@ -1523,7 +1530,7 @@ const EN = {/*DICT*/
   "Posponer:": "Postponing:",
   "por mal tiempo o de mutuo acuerdo, cualquiera de los dos puede proponer otra fecha desde Partidos. Si el otro la acepta, el partido se mueve": "due to bad weather or by mutual agreement, either player can propose another date from Matches. If the other accepts, the match moves",
   "sin penalización": "with no penalty",
-  ", aunque falten menos de 2 horas. Si no la acepta, se mantiene la fecha.": ", even with less than 2 hours to go. If not, the date stays.",
+  ", aunque falten menos de 6 horas. Si no la acepta, se mantiene la fecha.": ", even with less than 6 hours to go. If not, the date stays.",
   "Si solo cambiáis la hora el mismo día, no hace falta tocar nada: al terminar, uno pone el resultado.": "If you just change the time on the same day, there's nothing to change: afterwards, one of you enters the result.",
   "por mal tiempo o de mutuo acuerdo, uno propone otra fecha y, si el otro acepta, se mueve sin penalización.": "due to bad weather or by mutual agreement, one proposes another date and, if the other accepts, it moves with no penalty.",
   "Al retar eliges si llevas tú las bolas o reservas la pista;": "When you challenge, you choose whether you bring the balls or book the court;",
@@ -1531,35 +1538,35 @@ const EN = {/*DICT*/
   "Cada partido tiene su chat": "Every match has its own chat",
   "para quedar entre los dos.": "to arrange things between you.",
   "Cancelar:": "Cancelling:",
-  "cualquiera de los dos puede cancelar un partido aceptado. Con más de 2 horas de antelación, no pasa nada.": "either player can cancel an accepted match. More than 2 hours ahead, nothing happens.",
-  "Con menos de 2 horas, quien cancela pierde 6-0 6-0.": "With less than 2 hours to go, whoever cancels loses 6-0 6-0.",
+  "cualquiera de los dos puede cancelar un partido aceptado. Con más de 6 horas de antelación, no pasa nada.": "either player can cancel an accepted match. More than 6 hours ahead, nothing happens.",
+  "Con menos de 6 horas, quien cancela pierde 6-0 6-0.": "With less than 6 hours to go, whoever cancels loses 6-0 6-0.",
   "Quien reta elige si lleva las bolas o reserva la pista;": "The challenger chooses whether to bring the balls or book the court;",
   "al rival le toca lo otro. Las pistas se reservan en el club, como siempre.": "the opponent does the other. Courts are booked at the club, as usual.",
   "Cancelaciones": "Cancellations",
   "Cualquiera de los dos puede cancelar un partido aceptado": "Either player can cancel an accepted match",
   ", desde Partidos o desde el chat del partido. El rival lo verá en el chat.": ", from Matches or from the match chat. The opponent will see it in the chat.",
-  "Con más de 2 horas de antelación:": "More than 2 hours ahead:",
+  "Con más de 6 horas de antelación:": "More than 6 hours ahead:",
   "se cancela sin penalización.": "it's cancelled with no penalty.",
-  "Con menos de 2 horas, o ya pasada la hora:": "Less than 2 hours ahead, or after the time:",
+  "Con menos de 6 horas, o ya pasada la hora:": "Less than 6 hours ahead, or after the time:",
   "quien cancela pierde el partido 6-0 6-0. Cuenta como un partido jugado, con sus puntos y su nivel.": "whoever cancels loses the match 6-0 6-0. It counts as a played match, with its points and level.",
   "Si no se puede jugar por causas ajenas a los dos (lluvia, pista cerrada…), avisad al club: el club puede cancelar el partido sin penalización.": "If you can't play for reasons beyond your control (rain, court closed…), tell the club: the club can cancel the match with no penalty.",
   "Si queréis cambiar la hora de un partido ya aceptado, habladlo por el chat: si al final jugáis a otra hora, no hace falta tocar nada; al terminar, uno pone el resultado.": "If you want to change the time of an accepted match, sort it out in the chat: if you end up playing at another time, there's nothing to change; afterwards, one of you enters the result.",
   "Cancelar partido": "Cancel match",
-  "¿Cancelar con menos de 2 horas?": "Cancel with less than 2 hours to go?",
-  "Quedan menos de 2 horas para el partido. Si cancelas ahora,": "There are less than 2 hours to the match. If you cancel now,",
+  "¿Cancelar con menos de 6 horas?": "Cancel with less than 6 hours to go?",
+  "Quedan menos de 6 horas para el partido. Si cancelas ahora,": "There are less than 6 hours to the match. If you cancel now,",
   "pierdes 6-0 6-0": "you lose 6-0 6-0",
   "y * se lleva la victoria.": "and $1 gets the win.",
   "Cancelar y perder": "Cancel and lose",
   "¿Cancelar el partido?": "Cancel the match?",
   "¿Cancelar este partido?": "Cancel this match?",
-  "Se cancela para los dos y * lo verá en el chat del partido. Sin penalización: quedan más de 2 horas.": "It's cancelled for both of you and $1 will see it in the match chat. No penalty: there are more than 2 hours to go.",
+  "Se cancela para los dos y * lo verá en el chat del partido. Sin penalización: quedan más de 6 horas.": "It's cancelled for both of you and $1 will see it in the match chat. No penalty: there are more than 6 hours to go.",
   "Se cancela para los dos y * lo verá en el chat del partido.": "It's cancelled for both of you and $1 will see it in the match chat.",
   "Partido cancelado. Cuenta como derrota 6-0 6-0.": "Match cancelled. It counts as a 6-0 6-0 loss.",
   "Partido cancelado.": "Match cancelled.",
-  "Si no podéis jugar, cancelad con más de 2 horas de antelación: después, quien cancela pierde 6-0 6-0.": "If you can't play, cancel more than 2 hours ahead: after that, whoever cancels loses 6-0 6-0.",
+  "Si no podéis jugar, cancelad con más de 6 horas de antelación: después, quien cancela pierde 6-0 6-0.": "If you can't play, cancel more than 6 hours ahead: after that, whoever cancels loses 6-0 6-0.",
   "* ha cancelado el partido.": "$1 cancelled the match.",
   "* ha cancelado el reto.": "$1 cancelled the challenge.",
-  "* ha cancelado con menos de 2 horas: el partido cuenta como 6-0 6-0 para su rival.": "$1 cancelled with less than 2 hours to go: the match counts as 6-0 6-0 for their opponent.",
+  "* ha cancelado con menos de 6 horas: el partido cuenta como 6-0 6-0 para su rival.": "$1 cancelled with less than 6 hours to go: the match counts as 6-0 6-0 for their opponent.",
   "El club ha cancelado el partido.": "The club cancelled the match.",
   "lleva las bolas": "brings the balls",
   "reserva la pista": "books the court",
@@ -2895,7 +2902,7 @@ function paintPlayer(d, own, o) {
       ${own ? `<span class="pill light">@${esc(p.username)}</span>` : ''}
       ${p.injured ? `<span class="pill injpill">${I.bandage}Lesionado</span>` : ''}
     </div>
-    ${p.badges && p.badges.length ? `<div class="fbadges" aria-label="Lo que dicen sus rivales">${p.badges.map(([k, n]) => `<span title="${esc(FB[k][1])}"><span aria-hidden="true">${FB[k][0]}</span>${esc(FB[k][1])}<b>×${n}</b></span>`).join('')}</div>` : ''}
+    ${(p.badges && p.badges.length) || p.flaky ? `<div class="fbadges" aria-label="Lo que dicen sus rivales">${p.flaky ? `<span class="warn" title="Partidos aceptados que ha cancelado esta temporada"><span aria-hidden="true">⚠️</span>Cancela a menudo<b>×${p.cancels}</b></span>` : ''}${(p.badges || []).map(([k, n]) => `<span title="${esc(FB[k][1])}"><span aria-hidden="true">${FB[k][0]}</span>${esc(FB[k][1])}<b>×${n}</b></span>`).join('')}</div>` : ''}
     ${!own && d.vs ? `<p style="margin:10px 0 0;text-align:center"><button type="button" class="linkbtn subtle" id="rep-p">Avisar al club sobre este jugador</button></p>` : ''}
     ${own && !S.me.card_locked ? `<a class="btn block ghost" style="margin-top:14px" href="#/carta">Editar mi tarjeta</a>` : ''}
     ${own ? (p.injured ? `<div class="injbox"><span class="ic">${I.bandage}</span><div><b>Lesionado hasta el ${fmtWhen(p.injured)}</b><span>Nadie puede retarte hasta entonces.</span></div>
@@ -3083,7 +3090,7 @@ function paintRetos(d, o) {
       <span style="min-width:0"><b style="display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.rival.name)}</b><span class="when">${cap(fmtWhen(c.play_at))}</span></span></a>${chatHTML(c)}</div>${pillsHTML(c)}${chatPrev(c)}${inner}</div>`;
   let html = '';
   const sec = (title, items) => items ? `<div class="sec"><span class="label">${title}</span>${items}</div>` : '';
-  html += sec('Te toca responder', respond.map((c) => card(c, `
+  html += sec('Te toca responder', respond.map((c) => card(c, `${c.rival.flaky ? `<p class="flaky-note"><span aria-hidden="true">⚠️ </span>${esc(T(`${first(c.rival.name)} ha cancelado ${c.rival.cancels} partidos esta temporada.`))}</p>` : ''}
     <div class="btns"><button class="btn sm" data-act="accept" data-id="${c.id}">Acepto</button><a class="btn sm ghost" href="#/reto/${c.id}">Otra hora</a><button class="btn sm ghost" data-act="reject" data-id="${c.id}" data-ch="${c.iAmChallenger ? 1 : 0}">No puedo</button></div>`)).join(''));
   html += sec('Resultados por confirmar', [
     ...confirm.map((c) => card(c, resultBox(c.match, c.rival.name))),
@@ -3144,7 +3151,7 @@ function chatHTML(c) {
 function chatHTML_old(c) {
   return `<div class="btns" style="margin-top:8px"><a class="btn xs ghost chatbtn" href="#/chat/${c.id}">${I.chat}<span>${c.msgs ? 'Chat' : `Escribir a ${esc(first(c.rival.name))}`}</span>${c.unread ? `<span class="n">${c.unread}</span>` : ''}</a></div>`;
 }
-/* Cancelar un partido: cualquiera de los dos. Con menos de 2 h, quien cancela pierde 6-0 6-0. */
+/* Cancelar un partido: cualquiera de los dos. Con menos de 6 h, quien cancela pierde 6-0 6-0. */
 const cancelLink = (c) => `${postBox(c)}<p class="ctl-row">${c.postpone ? '' : `<button type="button" class="linkbtn" data-post="${c.id}">Posponer</button><span aria-hidden="true">·</span>`}<button type="button" class="linkbtn${c.lateCancel ? ' bad' : ''}" data-cancel="${c.id}" data-late="${c.lateCancel ? 1 : 0}" data-rival="${esc(first(c.rival.name))}">Cancelar partido</button></p>`;
 /* Propuesta de posponer: el otro la acepta o mantiene la fecha */
 const REASON_TXT = { weather: 'por mal tiempo', mutual: 'de mutuo acuerdo', court: 'porque no hay pista' };
@@ -3184,15 +3191,15 @@ async function postponeFlow(id, rival) {
 }
 async function cancelFlow(id, { late = false, pending = false, rival = '' } = {}) {
   const ask = (lt) => lt
-    ? confirmBox('¿Cancelar con menos de 2 horas?', `Quedan menos de 2 horas para el partido. Si cancelas ahora, <b>pierdes 6-0 6-0</b> y ${esc(rival) || 'tu rival'} se lleva la victoria.`, 'Cancelar y perder', true)
-    : confirmBox(pending ? '¿Cancelar el reto?' : '¿Cancelar el partido?', `Se cancela para los dos y ${esc(rival) || 'tu rival'} lo verá en el chat del partido.${pending ? '' : ' Sin penalización: quedan más de 2 horas.'}`, pending ? 'Cancelar reto' : 'Cancelar partido', true);
+    ? confirmBox('¿Cancelar con menos de 6 horas?', `Quedan menos de 6 horas para el partido. Si cancelas ahora, <b>pierdes 6-0 6-0</b> y ${esc(rival) || 'tu rival'} se lleva la victoria.`, 'Cancelar y perder', true)
+    : confirmBox(pending ? '¿Cancelar el reto?' : '¿Cancelar el partido?', `Se cancela para los dos y ${esc(rival) || 'tu rival'} lo verá en el chat del partido.${pending ? '' : ' Sin penalización: quedan más de 6 horas.'}`, pending ? 'Cancelar reto' : 'Cancelar partido', true);
   if (!(await ask(late))) return false;
   try {
     const r = await api('POST', `challenge/${id}/cancel`, { acceptLoss: late });
     toast(r.walkover ? 'Partido cancelado. Cuenta como derrota 6-0 6-0.' : pending ? 'Reto cancelado.' : 'Partido cancelado.', !r.walkover);
     return true;
   } catch (e) {
-    if (e.status === 409 && !late) {   // mientras tanto han pasado las 2 horas
+    if (e.status === 409 && !late) {   // mientras tanto han pasado las 6 horas
       if (!(await ask(true))) return false;
       try { await api('POST', `challenge/${id}/cancel`, { acceptLoss: true }); toast('Partido cancelado. Cuenta como derrota 6-0 6-0.'); return true; }
       catch (e2) { toast(e2.message); return false; }
@@ -3765,7 +3772,7 @@ function screenHow() {
       <li><b>Al retar eliges si llevas tú las bolas o reservas la pista;</b> a tu rival le toca lo otro. La pista se reserva en el club, como siempre.</li>
       <li><b>Cada partido tiene su chat</b> para quedar entre los dos.</li>
       <li><b>Posponer:</b> por mal tiempo o de mutuo acuerdo, uno propone otra fecha y, si el otro acepta, se mueve sin penalización.</li>
-      <li><b>Cancelar:</b> cualquiera de los dos puede cancelar un partido aceptado. Con más de 2 horas de antelación, no pasa nada. <b>Con menos de 2 horas, quien cancela pierde 6-0 6-0.</b></li>
+      <li><b>Cancelar:</b> cualquiera de los dos puede cancelar un partido aceptado. Con más de 6 horas de antelación, no pasa nada. <b>Con menos de 6 horas, quien cancela pierde 6-0 6-0.</b> Si cancelas a menudo, tu perfil lo muestra.</li>
     </ul></div>
 
     <h2>2. Después del partido, apuntáis el resultado</h2>
@@ -3779,7 +3786,7 @@ function screenHow() {
       <div><b>1</b><span>Pierdes 0-2</span></div>
     </div>
     <div class="howbox"><p><b>Desde el día 30, punto extra si ganas a alguien que esté 5 niveles o más por encima de ti.</b> Antes no, porque al principio los niveles son los que cada uno se puso. Tampoco cuenta en los 5 primeros partidos de ninguno de los dos.</p>
-      <p>Jugar siempre suma: aunque pierdas, te llevas puntos. Si pierdes porque cancelaste con menos de 2 horas, 0. Los puntos solo dependen del resultado; ni la edad ni tu valoración inicial cambian estos números.</p><div class="ej"><span class="t">Ejemplo</span><p>Ganas 6-4 6-4: 5 puntos.</p><p>Ganas 6-4 3-6 10-7: 4 puntos.</p><p>Pierdes 6-4 3-6 7-10: 2 puntos, porque le has quitado un set.</p><p>Pierdes 4-6 3-6: 1 punto.</p><p>Desde el día 30, tienes nivel 64 y ganas 2-0 a alguien de nivel 71: 5 puntos, más 1 extra porque te saca 7 niveles. Total, 6.</p></div></div>
+      <p>Jugar siempre suma: aunque pierdas, te llevas puntos. Si pierdes porque cancelaste con menos de 6 horas, 0. Los puntos solo dependen del resultado; ni la edad ni tu valoración inicial cambian estos números.</p><div class="ej"><span class="t">Ejemplo</span><p>Ganas 6-4 6-4: 5 puntos.</p><p>Ganas 6-4 3-6 10-7: 4 puntos.</p><p>Pierdes 6-4 3-6 7-10: 2 puntos, porque le has quitado un set.</p><p>Pierdes 4-6 3-6: 1 punto.</p><p>Desde el día 30, tienes nivel 64 y ganas 2-0 a alguien de nivel 71: 5 puntos, más 1 extra porque te saca 7 niveles. Total, 6.</p></div></div>
 
     <h2>4. Al final, los Másters</h2>
     <div class="howbox"><p><b>Para entrar en un Máster hay que haber jugado al menos 5 partidos.</b> Al acabar la fase regular se montan cuadros de 8 según la clasificación por puntos: Oro, Plata, Bronce y Challenger.</p>
@@ -3831,10 +3838,10 @@ function screenPrivacy() {
     <h3>Cancelaciones</h3>
     <ul>
       <li><b>Cualquiera de los dos puede cancelar un partido aceptado</b>, desde Partidos o desde el chat del partido. El rival lo verá en el chat.</li>
-      <li><b>Con más de 2 horas de antelación:</b> se cancela sin penalización.</li>
-      <li><b>Con menos de 2 horas, o ya pasada la hora:</b> quien cancela pierde el partido 6-0 6-0. Cuenta como un partido jugado, con sus puntos y su nivel.</li>
+      <li><b>Con más de 6 horas de antelación:</b> se cancela sin penalización.</li>
+      <li><b>Con menos de 6 horas, o ya pasada la hora:</b> quien cancela pierde el partido 6-0 6-0. Cuenta como un partido jugado, con sus puntos y su nivel.</li>
       <li>Si no se puede jugar por causas ajenas a los dos (lluvia, pista cerrada…), avisad al club: el club puede cancelar el partido sin penalización.</li>
-      <li><b>Posponer:</b> por mal tiempo, porque no hay pista o de mutuo acuerdo, cualquiera de los dos puede proponer otra fecha desde Partidos. Si el otro la acepta, el partido se mueve <b>sin penalización</b>, aunque falten menos de 2 horas. Si no la acepta, se mantiene la fecha.</li>
+      <li><b>Posponer:</b> por mal tiempo, porque no hay pista o de mutuo acuerdo, cualquiera de los dos puede proponer otra fecha desde Partidos. Si el otro la acepta, el partido se mueve <b>sin penalización</b>, aunque falten menos de 6 horas. Si no la acepta, se mantiene la fecha.</li>
       <li>Si solo cambiáis la hora el mismo día, no hace falta tocar nada: al terminar, uno pone el resultado.</li>
     </ul>
     <h3>Resultados</h3>
@@ -3845,7 +3852,7 @@ function screenPrivacy() {
     <h3>Puntos</h3>
     <ul>
       <li><b>Ganas 2-0: 5 puntos. Ganas 2-1: 4. Pierdes 1-2: 2. Pierdes 0-2: 1.</b></li>
-      <li>Si pierdes por cancelar con menos de 2 horas: 0 puntos (tu rival se lleva 5).</li>
+      <li>Si pierdes por cancelar con menos de 6 horas: 0 puntos (tu rival se lleva 5).</li>
       <li>Desde el día 30, un punto extra si ganas a alguien con 5 niveles o más por encima de ti. No cuenta si alguno de los dos está en sus 5 primeros partidos.</li>
     </ul>
     <h3>Másters</h3>
