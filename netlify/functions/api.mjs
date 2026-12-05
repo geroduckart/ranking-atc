@@ -565,7 +565,8 @@ on('GET', 'player/:id', async ({ req, params }) => {
   try {
     const fb = await sql`select count(*)::int as n, coalesce(sum((tags @> '{fair}')::int), 0)::int as fair, coalesce(sum((tags @> '{punctual}')::int), 0)::int as punctual,
       coalesce(sum((tags @> '{vibe}')::int), 0)::int as vibe, coalesce(sum((tags @> '{great}')::int), 0)::int as great from match_feedback where ratee = ${id}`;
-    if (fb[0] && fb[0].n >= 3) badges = FB_TAGS.map((t) => [t, fb[0][t]]).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    // Solo hay etiquetas buenas, así que se muestran desde la primera valoración (las 3 más votadas)
+    if (fb[0] && fb[0].n >= 1) badges = FB_TAGS.map((t) => [t, fb[0][t]]).filter(([, n]) => n >= 1).sort((a, b) => b[1] - a[1]).slice(0, 3);
   } catch (e) {}
   const cancels = await cancelsOf(sql, id, st.S);
   const row = [...st.qualified, ...st.others].find((r) => r.id === id) || { pts: 0, pj: 0, won: 0, pos: null, zone: null, missing: st.S.min_matches };
@@ -576,7 +577,7 @@ on('GET', 'player/:id', async ({ req, params }) => {
       photo_v: p.photo_v, ageTag: R.ageTag(ageOf(p)), since: String(p.created_at.toISOString?.() || p.created_at).slice(0, 10),
       pos: row.pos, zone: row.zone, pts: row.pts, pj: row.pj, won: row.won, missing: row.missing ?? 0,
       provisional: (st.count[id] || 0) < R.PROV_MATCHES, matches_total: st.count[id] || 0, injured: injuredUntil(p), nat: natOf(p), badges,
-      cancels, flaky: flaky(cancels, st.count[id] || 0),
+      cancels, flaky: flaky(cancels, st.count[id] || 0), reliable: cancels === 0 && (st.count[id] || 0) >= 3,
     },
     recent: recent.map((m) => {
       const mine = m.p1 === id;
