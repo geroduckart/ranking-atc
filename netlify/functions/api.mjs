@@ -20,7 +20,7 @@ import {
 } from '../lib/core.mjs';
 import { mail, layout, setLangResolver } from '../lib/mail.mjs';
 import { trHtml } from '../lib/i18n.mjs';
-import { waChallenge, waCounter, waConfirmed, waReminder, waDraw, waNudge, waCancelled } from '../lib/wa.mjs';
+import { waChallenge, waCounter, waConfirmed, waReminder, waDraw, waNudge, waCancelled, waTo, sendTemplate, waUploadImage } from '../lib/wa.mjs';
 import { okNation } from '../lib/countries.mjs';
 
 
@@ -1677,6 +1677,35 @@ on('POST', 'admin/post', async ({ req, body }) => {
   if (!text || text.length > 1000) fail('Escribe el aviso (máximo 1.000 caracteres).');
   await db()`insert into feed (kind, actor, body) values ('admin', ${me.id}, ${text})`;
   return { ok: true };
+});
+
+/**
+ * Resumen de temporada por WhatsApp a todos los jugadores (plantilla de Marketing 'resumen_temporada',
+ * en español, con imagen de encabezado). Con dry: true solo dice a cuántos llegaría.
+ */
+const BROADCAST_EUR = 0.07; // coste aproximado de un mensaje de Marketing en España
+on('POST', 'admin/broadcast', async ({ req, body }) => {
+  await auth(req, { admin: true });
+  const sql = db();
+  const players = await sql`select id, phone, wa_consent from players where wa_consent = true and phone is not null`;
+  const to = [...new Set(players.map(waTo).filter(Boolean))];
+  const S = await season(sql);
+  const daysLeft = Math.max(0, Math.round((new Date(S.ends_on) - new Date(madridToday())) / 864e5));
+  if (body.dry) return { count: to.length, cost: Math.round(to.length * BROADCAST_EUR * 100) / 100, daysLeft };
+  const title = String(body.title || '').replace(/\s+/g, ' ').trim();
+  if (!title || title.length > 60) fail('Escribe el título del resumen (máximo 60 caracteres).');
+  const m = /^data:(image\/(?:png|jpeg));base64,(.+)$/.exec(String(body.image || ''));
+  if (!m) fail('Sube la imagen del resumen (PNG o JPG).');
+  const buf = Buffer.from(m[2], 'base64');
+  if (buf.length > 5 * 1024 * 1024) fail('La imagen pesa demasiado (máximo 5 MB).');
+  let media;
+  try { media = await waUploadImage(buf, m[1]); } catch (e) { fail('WhatsApp no ha aceptado la imagen: ' + e.message, 502); }
+  let ok = 0;
+  for (let i = 0; i < to.length; i += 8) {
+    const res = await Promise.all(to.slice(i, i + 8).map((n) => sendTemplate(n, 'resumen_temporada', 'es', [title, daysLeft], { image: media })));
+    ok += res.filter((r) => r && r.ok).length;
+  }
+  return { sent: ok, failed: to.length - ok };
 });
 
 on('POST', 'admin/feed/:id/delete', async ({ req, params }) => {

@@ -42,7 +42,7 @@ const param = (v) => {
  * @param {string} lang    'es' o 'en'
  * @param {string[]} vars  valores de {{1}}, {{2}}… en orden
  */
-export async function sendTemplate(to, name, lang, vars = [], { quietMissing = false } = {}) {
+export async function sendTemplate(to, name, lang, vars = [], { quietMissing = false, image = null } = {}) {
   if (!to) return { skipped: true };
   const parameters = vars.map((v) => ({ type: 'text', text: param(v) }));
   if (globalThis.__waOutbox) globalThis.__waOutbox.push({ to, name, lang, vars: parameters.map((p) => p.text) });
@@ -58,7 +58,10 @@ export async function sendTemplate(to, name, lang, vars = [], { quietMissing = f
     template: {
       name,
       language: { code: lang === 'en' ? 'en' : 'es' },
-      ...(parameters.length ? { components: [{ type: 'body', parameters }] } : {}),
+      ...(image || parameters.length ? { components: [
+        ...(image ? [{ type: 'header', parameters: [{ type: 'image', image: { id: image } }] }] : []),
+        ...(parameters.length ? [{ type: 'body', parameters }] : []),
+      ] } : {}),
     },
   };
   try {
@@ -70,7 +73,7 @@ export async function sendTemplate(to, name, lang, vars = [], { quietMissing = f
     if (!r.ok) {
       const txt = await r.text();
       // 132001: la plantilla no existe en ese idioma. Se reintenta en español.
-      if (lang !== 'es' && /132001|does not exist/i.test(txt)) return sendTemplate(to, name, 'es', vars, { quietMissing });
+      if (lang !== 'es' && /132001|does not exist/i.test(txt)) return sendTemplate(to, name, 'es', vars, { quietMissing, image });
       // plantilla nueva aún sin aprobar: quien llama prueba con la antigua (no se apunta como fallo)
       if (quietMissing && /132001|does not exist/i.test(txt)) return { ok: false, missing: true };
       console.error('WhatsApp error', r.status, txt);
@@ -174,3 +177,23 @@ export const waDraw = (to, tierName, rival) => {
   const tier = l === 'en' ? tr(tierName, 'en') : tierName, rv = rival ? rival.full_name : (l === 'en' ? 'to be decided' : 'por decidir');
   return sendTemplate(waTo(to), 'cuadro_publicado', l, [firstName(to.full_name), tier, rv]);
 };
+
+
+/**
+ * Sube una imagen a WhatsApp y devuelve su id, para usarla como encabezado de una plantilla.
+ * @param {Buffer} buf  la imagen
+ * @param {string} mime 'image/png' o 'image/jpeg'
+ */
+export async function waUploadImage(buf, mime) {
+  if (!ready()) return 'sin-envio';
+  const form = new FormData();
+  form.append('messaging_product', 'whatsapp');
+  form.append('type', mime);
+  form.append('file', new Blob([buf], { type: mime }), mime === 'image/png' ? 'resumen.png' : 'resumen.jpg');
+  const r = await fetch(`https://graph.facebook.com/${process.env.WHATSAPP_API || 'v21.0'}/${process.env.WHATSAPP_PHONE_ID}/media`, {
+    method: 'POST', headers: { Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}` }, body: form,
+  });
+  const txt = await r.text();
+  if (!r.ok) throw new Error(waError(txt, r.status));
+  return JSON.parse(txt).id;
+}
