@@ -3996,7 +3996,12 @@ function paintAdmin() {
           ${sv.phase !== 'closed' && sv.phase !== 'regular' ? '<button class="btn sm ghost" id="close">Cerrar temporada</button>' : ''}</div></div>
       <div class="box" style="margin-top:12px"><b>Exportar (copia de seguridad)</b><div class="btns"><button class="btn sm ghost" data-exp="players">Jugadores (CSV)</button><button class="btn sm ghost" data-exp="matches">Partidos (CSV)</button></div></div>`;
   } else {
-    body = `<form class="box" id="pf"><label class="field">Aviso para el tablón<textarea class="input" name="body" rows="4" maxlength="1000" placeholder="Por ejemplo: quedan 10 días de fase regular…"></textarea></label>
+    body = `<div class="box"><b>Resumen por WhatsApp</b>
+      <p class="hint" style="margin:6px 0 10px;text-align:left">Llega a todos los jugadores que aceptaron WhatsApp, por privado, con la plantilla «resumen_temporada». Lleva la imagen arriba y debajo: «Ranking ATC · título» y los días que quedan.</p>
+      <label class="field">Título<input class="input" id="bc-title" maxlength="60" placeholder="Por ejemplo: Primer cuarto de temporada"></label>
+      <label class="field" style="margin-top:8px">Imagen (PNG o JPG)<input class="input" id="bc-img" type="file" accept="image/png,image/jpeg"></label>
+      <button type="button" class="btn sm" id="bcast" style="margin-top:10px">Enviar resumen a todos</button></div>
+    <form class="box" id="pf"><label class="field">Aviso para el tablón<textarea class="input" name="body" rows="4" maxlength="1000" placeholder="Por ejemplo: quedan 10 días de fase regular…"></textarea></label>
       <button class="btn sm navy" style="margin-top:10px">Publicar</button></form>
       <p class="hint" style="margin:10px 4px">Para borrar comentarios o publicaciones, ve al Tablón: como admin verás «Borrar» en todas.</p>`;
   }
@@ -4062,6 +4067,18 @@ function paintAdmin() {
       if (b.dataset.adcancel) {
         if (!(await confirmBox('¿Cancelar este partido?', `${esc(b.dataset.n)}. Se cancela sin penalización para nadie y lo verán en el chat del partido.`, 'Cancelar partido', true))) return;
         await busy(b, () => api('POST', `admin/challenge/${b.dataset.adcancel}/cancel`)); toast('Partido cancelado.', true); return screenAdmin();
+      }
+      if (b.id === 'bcast') {
+        const title = document.getElementById('bc-title').value.trim(), file = document.getElementById('bc-img').files[0];
+        if (!title) return toast('Escribe el título del resumen.');
+        if (!file) return toast('Elige la imagen del resumen.');
+        if (file.size > 5 * 1024 * 1024) return toast('La imagen pesa demasiado (máximo 5 MB).');
+        const info = await busy(b, () => api('POST', 'admin/broadcast', { dry: true }));
+        if (!(await confirmBox('¿Enviar el resumen?', `Llegará por WhatsApp a <b>${info.count} jugadores</b> (unos ${String(info.cost).replace('.', ',')} € en Meta). Título: «${esc(title)}» · quedan ${info.daysLeft} días.`, 'Enviar'))) return;
+        const image = await new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = ko; fr.readAsDataURL(file); });
+        const r = await busy(b, () => api('POST', 'admin/broadcast', { title, image }));
+        toast(r.failed ? `Enviado a ${r.sent}. Han fallado ${r.failed}: míralos en Agenda → WhatsApp.` : `Resumen enviado a ${r.sent} jugadores.`, !r.failed);
+        return screenAdmin();
       }
       if (b.id === 'backup') {
         await busy(b, async () => {
