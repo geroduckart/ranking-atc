@@ -486,6 +486,7 @@ details.adm summary::-webkit-details-marker{display:none}
 .fbadges b{color:var(--muted);font-weight:700}
 .fbadges .warn{background:var(--orange-soft);border-color:rgba(227,91,42,.35);color:#B2431B}
 .fbadges .warn b{color:#B2431B}
+.fbadges .good{background:#E8F5EF;border-color:rgba(31,157,107,.35);color:#16774F}
 .flaky-note{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--orange-soft);color:#B2431B;font-size:13.5px;font-weight:600}
 .linkbtn.subtle{font-size:13px;color:var(--muted)}
 .mrow .rate{flex:none;font-size:13px;margin-right:8px;color:var(--orange)}
@@ -1432,6 +1433,8 @@ const EN = {/*DICT*/
   "No se ha podido hacer": "That couldn't be done",
   "Abrir la app": "Open the app",
   "Cancela a menudo": "Often cancels",
+  "Nunca cancela": "Never cancels",
+  "Ha jugado todos sus partidos sin cancelar ninguno": "Has played all their matches without cancelling any",
   "Si cancelas a menudo, tu perfil lo muestra.": "If you cancel often, your profile shows it.",
   "Partidos aceptados que ha cancelado esta temporada": "Accepted matches cancelled this season",
   "* ha cancelado # partidos esta temporada.": "$1 has cancelled $2 matches this season.",
@@ -2902,7 +2905,7 @@ function paintPlayer(d, own, o) {
       ${own ? `<span class="pill light">@${esc(p.username)}</span>` : ''}
       ${p.injured ? `<span class="pill injpill">${I.bandage}Lesionado</span>` : ''}
     </div>
-    ${(p.badges && p.badges.length) || p.flaky ? `<div class="fbadges" aria-label="Lo que dicen sus rivales">${p.flaky ? `<span class="warn" title="Partidos aceptados que ha cancelado esta temporada"><span aria-hidden="true">⚠️</span>Cancela a menudo<b>×${p.cancels}</b></span>` : ''}${(p.badges || []).map(([k, n]) => `<span title="${esc(FB[k][1])}"><span aria-hidden="true">${FB[k][0]}</span>${esc(FB[k][1])}<b>×${n}</b></span>`).join('')}</div>` : ''}
+    ${(p.badges && p.badges.length) || p.flaky || p.reliable ? `<div class="fbadges" aria-label="Lo que dicen sus rivales">${p.flaky ? `<span class="warn" title="Partidos aceptados que ha cancelado esta temporada"><span aria-hidden="true">⚠️</span>Cancela a menudo<b>×${p.cancels}</b></span>` : ''}${p.reliable ? `<span class="good" title="Ha jugado todos sus partidos sin cancelar ninguno"><span aria-hidden="true">✅</span>Nunca cancela</span>` : ''}${(p.badges || []).map(([k, n]) => `<span title="${esc(FB[k][1])}"><span aria-hidden="true">${FB[k][0]}</span>${esc(FB[k][1])}<b>×${n}</b></span>`).join('')}</div>` : ''}
     ${!own && d.vs ? `<p style="margin:10px 0 0;text-align:center"><button type="button" class="linkbtn subtle" id="rep-p">Avisar al club sobre este jugador</button></p>` : ''}
     ${own && !S.me.card_locked ? `<a class="btn block ghost" style="margin-top:14px" href="#/carta">Editar mi tarjeta</a>` : ''}
     ${own ? (p.injured ? `<div class="injbox"><span class="ic">${I.bandage}</span><div><b>Lesionado hasta el ${fmtWhen(p.injured)}</b><span>Nadie puede retarte hasta entonces.</span></div>
