@@ -1433,6 +1433,10 @@ const EN = {/*DICT*/
   "No se ha podido hacer": "That couldn't be done",
   "Abrir la app": "Open the app",
   "Cancela a menudo": "Often cancels",
+  "Para entrar en un Máster hay que haber jugado al menos 5 partidos en toda la fase regular": "To get into a Masters you need at least 5 matches over the whole regular phase",
+  "(los 60 días, hasta el 17 de enero). Los cuadros son de 8 según la clasificación por puntos: Oro, Plata, Bronce y Challenger.": "(the 60 days, until 17 January). The draws are groups of 8 from the points standings: Gold, Silver, Bronze and Challenger.",
+  "La clasificación ya te enseña en qué Máster estarías si la temporada acabara hoy. Si al final no llegas a 5 partidos, te quedas fuera y sube el siguiente.": "The standings already show which Masters you'd be in if the season ended today. If you don't reach 5 matches by the end, you're out and the next player moves up.",
+  "Si la temporada acabara hoy. Para jugar tu Máster necesitas # partidos antes del *.": "If the season ended today. To play your Masters you need $1 matches before $2.",
   "Nunca cancela": "Never cancels",
   "Ha jugado todos sus partidos sin cancelar ninguno": "Has played all their matches without cancelling any",
   "Si cancelas a menudo, tu perfil lo muestra.": "If you cancel often, your profile shows it.",
@@ -2784,7 +2788,7 @@ async function screenRanking() {
         ? `<span class="num">${r.pj}</span><span class="big">${lvl(r.level)}</span>`
         : `<span class="num">${r.pj}</span><span class="big">${r.pts}</span>`;
       const pos = mode === 'nivel' ? i + 1 : r.pos ?? '–';
-      const sub = r.injured ? `Lesionado hasta el ${dm(r.injured)}` : mode === 'puntos' && !r.pos ? `Nivel ${lvl(r.level)} · ${r.missing === 1 ? 'Falta 1 partido' : `Faltan ${r.missing} partidos`}` : `Nivel ${lvl(r.level)}${tag}`;
+      const sub = r.injured ? `Lesionado hasta el ${dm(r.injured)}` : mode === 'puntos' && (!r.pos || r.qualifiedNow === false) && r.missing > 0 ? `Nivel ${lvl(r.level)} · ${r.missing === 1 ? 'Falta 1 partido' : `Faltan ${r.missing} partidos`}` : `Nivel ${lvl(r.level)}${tag}`;
       return `<a class="prow${me ? ' me' : ''}${r.injured ? ' inj' : ''}" href="#/jugador/${r.id}"><span class="pos">${pos}</span><span class="avw">${avatar(r, (r.pos && r.pos <= 3 && mode === 'puntos') ? 'top3' : '')}${r.injured ? `<span class="injdot" title="Lesionado">${I.bandage}</span>` : ''}</span>
         <span class="who"><b>${esc(r.full_name)}</b><span>${esc(sub)}</span></span>${right}</a>`;
     };
@@ -2794,7 +2798,19 @@ async function screenRanking() {
     const anyone = sv.phase === 'regular' && (sv.day || 0) < BAND_FROM_DAY ? `Reta a cualquiera hasta el ${dm(addDays(String(sv.starts_on), BAND_FROM_DAY - 2))}` : '';
     if (!q && d.suggest && d.suggest.length) tops += `<section class="sugg" aria-label="Rivales para ti"><div class="sugg-h"><span class="perks-k">Rivales para ti</span>${anyone ? `<span class="sugg-n">${I.bolt}${anyone}</span>` : ''}</div><div class="sugg-g">${d.suggest.map((r) => `<a class="sugg-c" href="#/retar/${r.id}">${avatar(r, 'sm')}<span class="sugg-t"><b>${esc(first(r.full_name))}</b><span>Nivel ${lvl(r.level)}</span></span></a>`).join('')}</div></section>`;
     else if (anyone && !q) tops += `<p class="sugg-n solo">${I.bolt}${anyone}</p>`;
-    if (rankTab === 'puntos') {
+    if (rankTab === 'puntos' && sv.phase === 'regular') {
+      // Si la temporada acabara hoy: todos por puntos, cada uno en su Máster
+      const all = [...d.qualified, ...d.others].sort((a, b) => (a.ppos ?? 999) - (b.ppos ?? 999)).filter(match);
+      let lastZone = null;
+      html += `<p class="hint" style="margin:14px 6px 0;text-align:left">${T(`Si la temporada acabara hoy. Para jugar tu Máster necesitas ${sv.min_matches} partidos antes del ${dm(sv.ends_on)}.`)}</p>`;
+      html += '<div class="list">';
+      for (const r of all) {
+        if (r.pzone !== lastZone) { const firstZ = lastZone === null; lastZone = r.pzone; html += `<div class="zone ${r.pzone}"><span>${ZONES[r.pzone][0]} · ${ZONES[r.pzone][1]}</span><span class="zr">${firstZ ? lupa : ''}PJ · Pts</span></div>`; }
+        html += row({ ...r, pos: r.ppos, qualifiedNow: !!r.pos }, 0, 'puntos');
+      }
+      if (!all.length) html += `<div class="empty">${q ? 'No hay nadie con ese nombre.' : 'Todavía no hay jugadores.'}</div>`;
+      html += '</div>';
+    } else if (rankTab === 'puntos') {
       const qual = d.qualified.filter(match), oth = d.others.filter(match);
       let lastZone = null;
       html += '<div class="list">';
@@ -2838,7 +2854,7 @@ async function screenPlayer(id) {
     if (row && row.attrs) {
       const base = own ? { ...row, ...S.me } : row;
       paintPlayer({ preview: true, season: S.season || rk.season, recent: [],
-        player: { ...base, pts: row.pts, pos: row.pos, zone: row.zone, missing: row.missing, won: row.won, matches_total: row.pj, provisional: row.provisional } }, own, { cached: true, refresh: false });
+        player: { ...base, pts: row.pts, pos: row.pos, zone: row.zone, ppos: row.ppos, pzone: row.pzone, missing: row.missing, won: row.won, matches_total: row.pj, provisional: row.provisional } }, own, { cached: true, refresh: false });
       return true;
     }
     render(`<main class="screen">${skelPlayer()}</main>${nav(own ? 'perfil' : 'ranking')}`);
@@ -2875,7 +2891,7 @@ function paintPlayer(d, own, o) {
   const late = !d.preview && previewOf === p.id;
   previewOf = d.preview ? p.id : null;
   S.season = d.season;
-  const pill = p.pos ? `${p.pos}.º · ${p.pts} pts · ${ZONES[p.zone][0]}` : `${p.pts} pts · ${p.missing === 1 ? 'Falta 1 partido' : `Faltan ${p.missing} partidos`}`;
+  const pill = p.pos ? `${p.pos}.º · ${p.pts} pts · ${ZONES[p.zone][0]}` : p.ppos && p.pzone ? `${p.ppos}.º · ${p.pts} pts · ${p.missing === 1 ? 'Falta 1 partido' : `Faltan ${p.missing} partidos`}` : `${p.pts} pts · ${p.missing === 1 ? 'Falta 1 partido' : `Faltan ${p.missing} partidos`}`;
   // nivel tras cada uno de los últimos partidos (del más antiguo al actual)
   const levels = [p.level];
   for (const m of d.recent) levels.unshift(levels[0] - m.delta);
@@ -3860,7 +3876,8 @@ function screenPrivacy() {
     </ul>
     <h3>Másters</h3>
     <ul>
-      <li><b>Para entrar en un Máster hay que haber jugado al menos 5 partidos.</b> Los cuadros son de 8 según la clasificación por puntos: Oro, Plata, Bronce y Challenger.</li>
+      <li><b>Para entrar en un Máster hay que haber jugado al menos 5 partidos en toda la fase regular</b> (los 60 días, hasta el 17 de enero). Los cuadros son de 8 según la clasificación por puntos: Oro, Plata, Bronce y Challenger.</li>
+      <li>La clasificación ya te enseña en qué Máster estarías si la temporada acabara hoy. Si al final no llegas a 5 partidos, te quedas fuera y sube el siguiente.</li>
       <li>Al entrar, tu nivel se recoloca en la banda de tu grupo (Oro 81–99, Plata 71–80, Bronce 61–70, Challenger 50–60) y la tarjeta pasa a ser la de tu grupo. Nunca baja: si ya lo tenías más alto, se queda como está.</li>
     </ul>
     <h3>Nivel</h3>
