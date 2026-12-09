@@ -198,6 +198,10 @@ async function standings(sql = db()) {
   for (const m of ms) { count[m.p1] = (count[m.p1] || 0) + 1; count[m.p2] = (count[m.p2] || 0) + 1; }
   const st = R.standings(players.map((p) => ({ ...p, level: Number(p.level) })), ms, S.min_matches);
   for (const r of [...st.qualified, ...st.others]) r.provisional = (count[r.id] || 0) < R.PROV_MATCHES;
+  // Clasificación «si acabara hoy»: todos por puntos, con su Máster, aunque aún no tengan el mínimo de partidos
+  [...st.qualified, ...st.others]
+    .sort((a, b) => b.pts - a.pts || b.won - a.won || (a.pos ?? 999) - (b.pos ?? 999) || Number(b.level) - Number(a.level))
+    .forEach((r, i) => { r.ppos = i + 1; r.pzone = R.zoneOf(i); });
   return { S, ...st, count, played: ms.filter((m) => !m.master_id).length };
 }
 const posMap = (st) => Object.fromEntries(st.qualified.map((r) => [r.id, r.pos]));
@@ -509,7 +513,7 @@ const rowView = (r) => ({ id: r.id, full_name: r.full_name, username: r.username
   // lo justo para pintar la carta al instante al abrir la ficha (la edad, solo la franja)
   attrs: R.shownAttrs(r.attrs, r.start_level, r.level), start_level: Number(r.start_level), hand: r.hand, backhand: r.backhand,
   ageTag: R.ageTag(R.ageOn(r.birth_date, new Date(madridToday() + 'T12:00:00Z'))),
-  pts: r.pts, pj: r.pj, won: r.won, pos: r.pos, zone: r.zone, missing: r.missing ?? 0, provisional: r.provisional, injured: injuredUntil(r), nat: natOf(r) });
+  pts: r.pts, pj: r.pj, won: r.won, pos: r.pos, zone: r.zone, ppos: r.ppos, pzone: r.pzone, missing: r.missing ?? 0, provisional: r.provisional, injured: injuredUntil(r), nat: natOf(r) });
 
 on('GET', 'ranking', async ({ req }) => {
   const [me, st, used] = await Promise.all([auth(req), standings(), promoUsed(db())]);
@@ -569,13 +573,13 @@ on('GET', 'player/:id', async ({ req, params }) => {
     if (fb[0] && fb[0].n >= 1) badges = FB_TAGS.map((t) => [t, fb[0][t]]).filter(([, n]) => n >= 1).sort((a, b) => b[1] - a[1]).slice(0, 3);
   } catch (e) {}
   const cancels = await cancelsOf(sql, id, st.S);
-  const row = [...st.qualified, ...st.others].find((r) => r.id === id) || { pts: 0, pj: 0, won: 0, pos: null, zone: null, missing: st.S.min_matches };
+  const row = [...st.qualified, ...st.others].find((r) => r.id === id) || { pts: 0, pj: 0, won: 0, pos: null, zone: null, ppos: null, pzone: null, missing: st.S.min_matches };
   const out = {
     player: {
       id: p.id, full_name: p.full_name, card_name: p.card_name, username: p.username, hand: p.hand, backhand: p.backhand,
       level: Number(p.level), start_level: Number(p.start_level), attrs: R.shownAttrs(p.attrs, p.start_level, p.level),
       photo_v: p.photo_v, ageTag: R.ageTag(ageOf(p)), since: String(p.created_at.toISOString?.() || p.created_at).slice(0, 10),
-      pos: row.pos, zone: row.zone, pts: row.pts, pj: row.pj, won: row.won, missing: row.missing ?? 0,
+      pos: row.pos, zone: row.zone, ppos: row.ppos ?? null, pzone: row.pzone ?? null, pts: row.pts, pj: row.pj, won: row.won, missing: row.missing ?? 0,
       provisional: (st.count[id] || 0) < R.PROV_MATCHES, matches_total: st.count[id] || 0, injured: injuredUntil(p), nat: natOf(p), badges,
       cancels, flaky: flaky(cancels, st.count[id] || 0), reliable: cancels === 0 && (st.count[id] || 0) >= 3,
     },
