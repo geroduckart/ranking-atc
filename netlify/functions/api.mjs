@@ -1399,8 +1399,22 @@ on('GET', 'porra', async ({ req }) => {
       from predictions p join players pl on pl.id = p.player and pl.active
       join matches m on m.challenge_id = p.challenge_id and m.status = 'confirmed' and not m.walkover
       group by p.player, pl.full_name, pl.photo_v order by hits desc, total asc, pl.full_name`;
-  } catch (e) { return { rows: [], ready: false }; }
-  return { ready: true, me: me.id, rows: rows.map((r) => ({ id: r.id, full_name: r.full_name, photo_v: r.photo_v, hits: r.hits, total: r.total })) };
+  } catch (e) { return { rows: [], upcoming: [], ready: false }; }
+  // Todos los partidos ya agendados que aún no se han jugado, para votar desde aquí
+  const sql = db();
+  const up = await sql`select c.id, c.play_at::text as play_at, c.challenger, c.challenged,
+      a.full_name as n1, a.photo_v as pv1, b.full_name as n2, b.photo_v as pv2
+    from challenges c join players a on a.id = c.challenger join players b on b.id = c.challenged
+    where c.status = 'accepted' and a.active and b.active
+      and not exists (select 1 from matches m where m.challenge_id = c.id and m.status <> 'annulled')
+    order by c.play_at, c.id limit 40`;
+  const live = up.filter((c) => minsTo(c.play_at) > 0);
+  const P = (await predsOf(sql, live.map((c) => Number(c.id)), me.id)) || {};
+  return { ready: true, me: me.id,
+    upcoming: live.map((c) => ({ id: Number(c.id), play_at: c.play_at,
+      p1: { id: c.challenger, full_name: c.n1, photo_v: c.pv1 }, p2: { id: c.challenged, full_name: c.n2, photo_v: c.pv2 },
+      pred: { ...(P[Number(c.id)] || { n1: 0, n2: 0, mine: null }), open: true } })),
+    rows: rows.map((r) => ({ id: r.id, full_name: r.full_name, photo_v: r.photo_v, hits: r.hits, total: r.total })) };
 });
 
 on('GET', 'agenda', async ({ req, url }) => {
