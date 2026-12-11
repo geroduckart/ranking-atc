@@ -1360,8 +1360,51 @@ on('POST', 'feed/seen', async ({ req }) => {
 });
 
 /** Agenda: partidos aceptados y jugados entre dos fechas (máx. 2 semanas), para el Tablón. */
+/* ── Pronósticos: quién gana cada partido ─────────────────────────────────── */
+/** Votos por partido: { id: { n1 (por quien retó), n2 (por el retado), mine } }. null si aún no existe la tabla. */
+async function predsOf(sql, ids, uid) {
+  if (!ids.length) return {};
+  try {
+    const rows = await sql`select p.challenge_id as id,
+        count(*) filter (where p.pick = c.challenger)::int as n1, count(*) filter (where p.pick = c.challenged)::int as n2,
+        max(case when p.player = ${uid} then p.pick::text end) as mine
+      from predictions p join challenges c on c.id = p.challenge_id where p.challenge_id in ${sql(ids)} group by p.challenge_id`;
+    return Object.fromEntries(rows.map((r) => [Number(r.id), { n1: r.n1, n2: r.n2, mine: r.mine }]));
+  } catch (e) { return null; }
+}
+
+on('POST', 'challenge/:id/predict', async ({ req, params, body }) => {
+  const me = await auth(req);
+  const sql = db();
+  const id = checkNum(params[0]);
+  const [c] = await sql`select id, status, play_at::text as play_at, challenger, challenged,
+      exists (select 1 from matches m where m.challenge_id = challenges.id and m.status <> 'annulled') as has_match
+    from challenges where id = ${id}`;
+  if (!c) fail('Partido no encontrado.', 404);
+  if (c.challenger === me.id || c.challenged === me.id) fail('En tu propio partido no se vota.');
+  if (c.status !== 'accepted' || c.has_match || minsTo(c.play_at) <= 0) fail('Este partido ya ha empezado: los pronósticos están cerrados.');
+  const pick = String(body.pick || '');
+  if (pick !== c.challenger && pick !== c.challenged) fail('Elige a uno de los dos.');
+  await sql`insert into predictions (challenge_id, player, pick) values (${id}, ${me.id}, ${pick})
+    on conflict (challenge_id, player) do update set pick = excluded.pick, created_at = now()`;
+  return { pred: { ...((await predsOf(sql, [id], me.id)) || {})[id], open: true } };
+});
+
+/** Clasificación de pronósticos: aciertos en partidos ya confirmados (los 6-0 6-0 por cancelar no cuentan). */
+on('GET', 'porra', async ({ req }) => {
+  const me = await auth(req);
+  let rows = [];
+  try {
+    rows = await db()`select p.player as id, pl.full_name, pl.photo_v, count(*)::int as total, count(*) filter (where p.pick = m.winner)::int as hits
+      from predictions p join players pl on pl.id = p.player and pl.active
+      join matches m on m.challenge_id = p.challenge_id and m.status = 'confirmed' and not m.walkover
+      group by p.player, pl.full_name, pl.photo_v order by hits desc, total asc, pl.full_name`;
+  } catch (e) { return { rows: [], ready: false }; }
+  return { ready: true, me: me.id, rows: rows.map((r) => ({ id: r.id, full_name: r.full_name, photo_v: r.photo_v, hits: r.hits, total: r.total })) };
+});
+
 on('GET', 'agenda', async ({ req, url }) => {
-  await auth(req);
+  const me = await auth(req);
   const from = String(url.searchParams.get('from') || madridToday());
   const to = String(url.searchParams.get('to') || addDays(from, 6));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || to < from || to > addDays(from, 13)) fail('Fechas no válidas.');
@@ -1374,6 +1417,7 @@ on('GET', 'agenda', async ({ req, url }) => {
     where c.status in ('accepted', 'done') and a.active and b.active
       and c.play_at >= ${from}::date and c.play_at < (${to}::date + 1)
     order by c.play_at, c.id`;
+  const P = await predsOf(db(), rows.map((r) => Number(r.id)), me.id);
   return {
     from, to,
     matches: rows.map((r) => ({
@@ -1382,6 +1426,7 @@ on('GET', 'agenda', async ({ req, url }) => {
       p2: { id: r.challenged, full_name: r.n2, photo_v: r.pv2, level: Number(r.l2) },
       result: r.mstatus === 'confirmed' ? { sets: (r.sets || []).map(([x, y]) => (r.mp1 === r.challenger ? [x, y] : [y, x])), winner: r.winner, walkover: r.walkover } : null,
       pending: r.mstatus === 'pending' || r.mstatus === 'disputed',
+      pred: P ? { ...(P[Number(r.id)] || { n1: 0, n2: 0, mine: null }), open: r.status === 'accepted' && !r.mstatus && minsTo(r.play_at) > 0 } : null,
     })),
   };
 });
@@ -1402,8 +1447,21 @@ on('GET', 'feed', async ({ req, url }) => {
       from likes where post_id in (select id from feed where id < ${before} order by id desc limit 30) group by post_id`,
   ]);
   const likeOf = Object.fromEntries(likes.map((l) => [Number(l.post_id), l]));
+  // Pronósticos en los «Partido aceptado»
+  const cids = posts.filter((p) => p.kind === 'accepted' && p.data?.challenge).map((p) => Number(p.data.challenge));
+  const P = await predsOf(sql, cids, uid);
+  const CH = P && cids.length ? Object.fromEntries((await sql`select c.id, c.status, c.play_at::text as play_at,
+      (select m.winner from matches m where m.challenge_id = c.id and m.status = 'confirmed' and not m.walkover order by m.id desc limit 1) as winner,
+      exists (select 1 from matches m where m.challenge_id = c.id and m.status <> 'annulled') as has_match
+    from challenges c where c.id in ${sql(cids)}`).map((c) => [Number(c.id), c])) : {};
+  const predOf = (p) => {
+    const c = p.kind === 'accepted' && CH[Number(p.data?.challenge)];
+    if (!c) return null;
+    return { ...(P[Number(c.id)] || { n1: 0, n2: 0, mine: null }), challenge: Number(c.id), winner: c.winner || null,
+      open: c.status === 'accepted' && !c.has_match && minsTo(c.play_at) > 0, cancelled: c.status === 'cancelled' };
+  };
   return {
-    posts: posts.map((p) => ({
+    posts: posts.map((p) => ({ pred: predOf(p),
       id: Number(p.id), kind: p.kind, data: p.data, body: p.body, created_at: p.created_at,
       likes: likeOf[Number(p.id)]?.n || 0, liked: !!likeOf[Number(p.id)]?.mine,
       actor: p.actor ? { id: p.actor, name: p.actor_name, photo_v: p.actor_pv } : null,
