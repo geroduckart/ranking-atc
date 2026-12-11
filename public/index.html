@@ -542,6 +542,19 @@ details.adm summary::-webkit-details-marker{display:none}
 .ag-g i.w{background:var(--navy);color:#fff}
 .ag-p.won b{font-weight:800}.ag-p.lost b{color:var(--muted)}
 .ag-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg.three{grid-template-columns:1fr 1fr 1fr}.seg.three i{width:calc((100% - 8px) / 3)}.seg[data-i="2"] i{transform:translateX(200%)}
+.porra{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--soft)}
+.porra .pq{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+.porra .pq span{letter-spacing:0;text-transform:none;font-size:12.5px;font-weight:600;color:var(--muted)}
+.porra .pb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.porra .pb button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-weight:800;font-size:14.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;transition:transform 160ms var(--ease)}
+.porra .pb button:active{transform:scale(.97)}
+.porra .bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:10px;background:var(--line)}
+.porra .bar i{display:block;background:var(--navy);transition:width 400ms var(--ease)}.porra .bar i+i{background:var(--peach)}
+.porra .lb{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:13.5px;font-weight:700}
+.porra .lb .me{color:var(--orange)}
+.porra .ok{color:var(--ok)}.porra .ko{color:var(--muted)}
+.porra .chg{border:0;background:none;padding:0;margin-top:6px;font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:underline}
 .ag-foot .freebadge{margin-top:2px}
 .ag-note{font-size:12px;font-weight:600;color:var(--muted)}
 .ag-score{flex:none;align-self:center;font-size:14px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;background:var(--soft);border-radius:10px;padding:6px 9px}
@@ -1433,6 +1446,26 @@ const EN = {/*DICT*/
   "No se ha podido hacer": "That couldn't be done",
   "Abrir la app": "Open the app",
   "Cancela a menudo": "Often cancels",
+  "¿Quién gana?": "Who wins?",
+  "Pronostica": "Make your pick",
+  "# voto": "$1 vote",
+  "# votos": "$1 votes",
+  "* #% · Tu voto": "$1 $2% · Your vote",
+  "# de # acertados": "$1 of $2 right",
+  "Pronósticos": "Predictions",
+  "Lo que piensa el club": "What the club thinks",
+  "✓ Acertaste": "✓ You got it",
+  "✗ Fallaste": "✗ You missed",
+  "Cambiar voto": "Change vote",
+  "Pronósticos del club": "Club predictions",
+  "Elige quién gana cada partido en la Agenda o en Actividad, antes de que empiece. Cada acierto, 1 punto. En tu propio partido no se vota.": "Pick who wins each match in the Agenda or Activity, before it starts. Each right pick is 1 point. You can't vote on your own match.",
+  "Pronosticadores": "Predictors",
+  "Aciertos": "Right picks",
+  "Aún no hay partidos resueltos con votos.": "No matches with votes have finished yet.",
+  "Vota en la Agenda y vuelve cuando se jueguen.": "Vote in the Agenda and come back once they're played.",
+  "En tu propio partido no se vota.": "You can't vote on your own match.",
+  "Este partido ya ha empezado: los pronósticos están cerrados.": "This match has started: predictions are closed.",
+  "Elige a uno de los dos.": "Pick one of the two.",
   "Para entrar en un Máster hay que haber jugado al menos 5 partidos en toda la fase regular": "To get into a Masters you need at least 5 matches over the whole regular phase",
   "(los 60 días, hasta el 17 de enero). Los cuadros son de 8 según la clasificación por puntos: Oro, Plata, Bronce y Challenger.": "(the 60 days, until 17 January). The draws are groups of 8 from the points standings: Gold, Silver, Bronze and Challenger.",
   "La clasificación ya te enseña en qué Máster estarías si la temporada acabara hoy. Si al final no llegas a 5 partidos, te quedas fuera y sube el siguiente.": "The standings already show which Masters you'd be in if the season ended today. If you don't reach 5 matches by the end, you're out and the next player moves up.",
@@ -3442,22 +3475,24 @@ async function screenFeed(append) {
     return paintFeed();
   }
   render(`<main class="screen"><div class="pagehead"><div><div class="label" style="color:var(--orange)">${esc(S.season?.name || 'Temporada 1')}</div><h1 class="h" style="margin-top:4px;font-size:28px">Tablón</h1></div></div>
-    <div class="seg" role="tablist" data-i="${feedTab === 'agenda' ? 1 : 0}"><i aria-hidden="true"></i><button type="button" role="tab" data-tab="actividad" aria-selected="${feedTab !== 'agenda'}">Actividad</button><button type="button" role="tab" data-tab="agenda" aria-selected="${feedTab === 'agenda'}">Agenda</button></div>
+    <div class="seg three" role="tablist" data-i="${FEED_TABS.indexOf(feedTab)}"><i aria-hidden="true"></i><button type="button" role="tab" data-tab="actividad" aria-selected="${feedTab === 'actividad'}">Actividad</button><button type="button" role="tab" data-tab="agenda" aria-selected="${feedTab === 'agenda'}">Agenda</button><button type="button" role="tab" data-tab="porra" aria-selected="${feedTab === 'porra'}">Pronósticos</button></div>
     <div id="body"></div></main>${nav('tablon')}`);
   document.querySelector('.seg').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-tab]'); if (!b || b.dataset.tab === feedTab) return;
     feedTab = b.dataset.tab;
-    const seg = e.currentTarget; seg.dataset.i = feedTab === 'agenda' ? 1 : 0;
+    const seg = e.currentTarget; seg.dataset.i = FEED_TABS.indexOf(feedTab);
     seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
     showFeedTab(true);
   });
   showFeedTab(false);
 }
 let feedTab = 'actividad', agendaWeek = 0;
+const FEED_TABS = ['actividad', 'agenda', 'porra'];
 function showFeedTab(switching) {
   const body = document.getElementById('body'); if (!body) return;
   body.onclick = null;
   if (feedTab === 'agenda') return loadAgenda(switching ? 0 : null);
+  if (feedTab === 'porra') return load('porra', 'porra', (d) => { if (feedTab !== 'porra') return; paintPorra(d); if (switching) slideIn(body, 1); }, { skeleton: () => { body.innerHTML = spinner(); } });
   load('feed', 'feed', (d, o) => { if (feedTab !== 'actividad') return; feedData(d, o); if (switching) slideIn(body, -1); }, { skeleton: () => { body.innerHTML = spinner(); } });
 }
 /* La semana va de lunes a domingo */
@@ -3476,6 +3511,16 @@ function loadAgenda(dir) {
   const [from, to] = weekRange(agendaWeek);
   load('agenda:' + from, `agenda?from=${from}&to=${to}`, (d) => { if (feedTab !== 'agenda') return; paintAgenda(d); if (dir !== null && dir !== undefined) slideIn(document.getElementById('agenda'), dir || 1); },
     { skeleton: () => { body.innerHTML = spinner(); } });
+}
+function paintPorra(d) {
+  const body = document.getElementById('body'); if (!body) return;
+  let pos = 0, last = null;
+  const rows = d.rows.map((r, i) => { if (r.hits !== last) { pos = i + 1; last = r.hits; }
+    return `<a class="prow${isMe(r.id) ? ' me' : ''}" href="#/jugador/${r.id}"><span class="pos">${pos}</span><span class="avw">${avatar(r, pos <= 3 ? 'top3' : '')}</span>
+      <span class="who"><b>${esc(r.full_name)}</b><span>${r.hits} de ${r.total} acertados</span></span><span class="num"></span><span class="big">${r.hits}</span></a>`; }).join('');
+  body.innerHTML = `<div class="box" style="margin-top:14px"><b>Pronósticos del club</b><p class="hint" style="margin:6px 0 0;text-align:left">Elige quién gana cada partido en la Agenda o en Actividad, antes de que empiece. Cada acierto, 1 punto. En tu propio partido no se vota.</p></div>
+    <div class="zone"><span>Pronosticadores</span><span class="zr">Aciertos</span></div>
+    <div class="list">${rows || '<div class="empty">Aún no hay partidos resueltos con votos.<br>Vota en la Agenda y vuelve cuando se jueguen.</div>'}</div>`;
 }
 function paintAgenda(d) {
   const body = document.getElementById('body'); if (!body) return;
@@ -3496,7 +3541,7 @@ function paintAgenda(d) {
     const right = '';
     const note = m.result ? '' : m.pending ? '<span class="ag-note">Resultado por confirmar</span>' : past ? '<span class="ag-note">Pendiente de resultado</span>' : '';
     return `<div class="box ag${mine ? ' mine' : ''}"><div class="ag-t"><b>${m.play_at.slice(11, 16)}</b>${m.result ? '<span class="ag-done">Jugado</span>' : ''}</div>
-      <div class="ag-m">${who(m.p1, m, 0)}${who(m.p2, m, 1)}${note || m.promo ? `<div class="ag-foot">${m.promo ? freeBadge() : ''}${note}</div>` : ''}</div>${right}</div>`;
+      <div class="ag-m">${who(m.p1, m, 0)}${who(m.p2, m, 1)}${note || m.promo ? `<div class="ag-foot">${m.promo ? freeBadge() : ''}${note}</div>` : ''}${m.pred ? porraHTML(Object.assign(m.pred, { a: m.p1.id, winner: m.result && !m.result.walkover ? m.result.winner : null }), m.id, { id: m.p1.id, name: m.p1.full_name }, { id: m.p2.id, name: m.p2.full_name }) : ''}</div>${right}</div>`;
   };
   const days = Object.keys(byDay).sort();
   body.innerHTML = `<div class="ag-week"><button type="button" class="icon-btn sm" data-w="-1" aria-label="Semana anterior" ${agendaWeek <= -1 ? 'disabled' : ''}>${I.back}</button>
@@ -3505,6 +3550,8 @@ function paintAgenda(d) {
     <div id="agenda">${days.length ? days.map((day) => `<div class="sec"><span class="label${day === t ? ' today' : ''}">${dayLabel(day)}</span>${byDay[day].map(card).join('')}</div>`).join('')
       : `<div class="empty">No hay partidos esta semana.<br>Reta a alguien y aparecerá aquí.<div style="margin-top:16px"><a class="btn sm" href="#/">Ver la clasificación</a></div></div>`}</div>`;
   body.onclick = (e) => {
+    const pb = e.target.closest('button[data-pick], button[data-pchange]');
+    if (pb) { const m = d.matches.find((x) => x.id === Number(pb.closest('.porra').dataset.ch)); if (m && m.pred) porraClick(pb, m.pred, () => paintAgenda(d)); return; }
     const b = e.target.closest('button[data-w]'); if (!b || b.disabled) return;
     const dir = Number(b.dataset.w); agendaWeek = Math.max(-1, Math.min(2, agendaWeek + dir)); loadAgenda(dir);
   };
@@ -3518,6 +3565,35 @@ function feedData(d, o) {
 const reloadFeed = () => load('feed', 'feed', feedData, { force: true });
 const HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8.2 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.5 3.7 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>';
 const BUBBLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.2A8.5 8.5 0 1 1 20.5 11.5z"/></svg>';
+/* ── Pronósticos ── pr: {n1, n2, mine, open, winner}; a = quien retó, b = el retado */
+function porraHTML(pr, cid, a, b) {
+  if (!pr || pr.cancelled) return '';
+  const mineMatch = isMe(a.id) || isMe(b.id), tot = (pr.n1 || 0) + (pr.n2 || 0);
+  if (pr.open && !mineMatch && (!pr.mine || pr.changing)) {
+    return `<div class="porra" data-ch="${cid}"><div class="pq">¿Quién gana?<span>${tot ? `${tot} ${tot === 1 ? 'voto' : 'votos'}` : 'Pronostica'}</span></div>
+      <div class="pb"><button type="button" data-pick="${a.id}">${esc(first(a.name))}</button><button type="button" data-pick="${b.id}">${esc(first(b.name))}</button></div></div>`;
+  }
+  if (!tot) return '';
+  const pa = Math.round((pr.n1 / tot) * 100), pb = 100 - pa;
+  const verdict = pr.winner && pr.mine ? (pr.winner === pr.mine ? '<span class="ok">✓ Acertaste</span>' : '<span class="ko">✗ Fallaste</span>')
+    : `<span>${tot} ${tot === 1 ? 'voto' : 'votos'}</span>`;
+  const lab = (u, pct) => `<span class="${pr.mine === u.id ? 'me' : ''}">${esc(first(u.name))} ${pct}%${pr.mine === u.id ? ' · Tu voto' : ''}</span>`;
+  return `<div class="porra" data-ch="${cid}"><div class="pq">${mineMatch ? 'Lo que piensa el club' : 'Pronósticos'}${verdict}</div>
+    <div class="bar"><i style="width:${pa}%"></i><i style="width:${pb}%"></i></div>
+    <div class="lb">${lab(a, pa)}${lab(b, pb)}</div>${pr.open && pr.mine && !mineMatch ? '<button type="button" class="chg" data-pchange="1">Cambiar voto</button>' : ''}</div>`;
+}
+async function porraClick(b, pr, repaint) {
+  if (b.dataset.pchange) { pr.changing = true; return repaint(); }
+  const cid = Number(b.closest('.porra').dataset.ch);
+  const prev = { ...pr };
+  // al momento, sin esperar al servidor
+  if (pr.mine === pick(b)) { pr.changing = false; return repaint(); }
+  if (pr.mine) { if (pr.mine === pr.a) pr.n1--; else pr.n2--; }
+  pr.mine = pick(b); if (pr.mine === pr.a) pr.n1++; else pr.n2++; pr.changing = false; repaint();
+  try { const r = await api('POST', `challenge/${cid}/predict`, { pick: pr.mine }); Object.assign(pr, r.pred); repaint(); }
+  catch (e) { Object.assign(pr, prev); repaint(); toast(e.message); }
+  function pick(x) { return x.dataset.pick; }
+}
 function postHTML(p) {
   const A = p.actor, T = p.target, x = p.data || {};
   const nm = (u) => u ? `<a href="#/jugador/${u.id}" style="color:inherit">${esc(u.name)}</a>` : 'Alguien';
@@ -3531,7 +3607,9 @@ function postHTML(p) {
     case 'walkover': kind = 'No presentado'; color = 'var(--bad)';
       main = `<div class="txt">${nm(A)} <em>gana 6-0 6-0 a</em> ${nm(T)}</div><div class="sub2">No se presentó.</div>`; break;
     case 'accepted': kind = 'Partido aceptado'; color = 'var(--navy)';
-      main = `<div class="txt">${nm(A)} <em>vs</em> ${nm(T)}</div>${x.play_at ? `<div class="sub2">${cap(fmtWhen(x.play_at))}</div>` : ''}`; break;
+      main = `<div class="txt">${nm(A)} <em>vs</em> ${nm(T)}</div>${x.play_at ? `<div class="sub2">${cap(fmtWhen(x.play_at))}</div>` : ''}`;
+      if (p.pred && A && T) { p.pred.a = A.id; main += porraHTML(p.pred, p.pred.challenge, { id: A.id, name: A.name }, { id: T.id, name: T.name }); }
+      break;
     case 'challenge': kind = 'Nuevo reto'; color = 'var(--orange)'; main = `<div class="txt">${nm(A)} <em>ha retado a</em> ${nm(T)}</div>`; break;
     case 'new_player': kind = 'Nuevo jugador'; color = 'var(--navy)'; main = `<div class="txt">${nm(A)} <em>se ha unido al ranking</em></div>${x.level ? `<div class="sub2">Nivel de partida: ${lvl(x.level)}</div>` : ''}`; break;
     default: main = `<div class="body">${esc(p.body || '')}</div>`;
@@ -3569,6 +3647,10 @@ function paintFeed() {
     if (b.id === 'more') return screenFeed(true);
     if (b.dataset.open) { openComments.add(Number(b.dataset.open)); paintFeed(); document.getElementById('c' + b.dataset.open)?.focus(); return; }
     if (b.dataset.close) { openComments.delete(Number(b.dataset.close)); paintFeed(); return; }
+    if (b.dataset.pick || b.dataset.pchange) {
+      const post = feedPosts.find((x) => x.id === Number(b.closest('.post').dataset.id));
+      if (post && post.pred) return porraClick(b, post.pred, paintFeed);
+    }
     try {
       if (b.dataset.like) {
         const post = feedPosts.find((x) => x.id === Number(b.dataset.like));
