@@ -555,6 +555,10 @@ details.adm summary::-webkit-details-marker{display:none}
 .porra .lb .me{color:var(--orange)}
 .porra .ok{color:var(--ok)}.porra .ko{color:var(--muted)}
 .pq-m{margin-top:10px;padding:14px 16px}.pq-w{font-size:12.5px;font-weight:700;color:var(--muted)}.pq-n{margin-top:2px;font-size:15px;font-weight:800}.pq-n a{color:inherit}.pq-n em{font-style:normal;font-weight:500;color:var(--muted)}
+.porra.pc{display:flex;align-items:center;gap:10px;margin-top:8px;padding:0;background:none}
+.porra.pc .bar{flex:1;height:6px;margin:0}.porra.pc .bar span{display:block;height:100%;background:var(--navy)}.porra.pc .bar span+span{background:var(--peach)}
+.porra.pc .pv{flex:none;margin-left:auto;height:30px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:12.5px;font-weight:800;color:var(--orange)}
+.porra.pc .pb{flex:1;margin:0}.porra.pc .pb button{min-height:34px;font-size:13.5px;border-radius:10px}
 .porra .chg{border:0;background:none;padding:0;margin-top:6px;font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:underline}
 .ag-foot .freebadge{margin-top:2px}
 .ag-note{font-size:12px;font-weight:600;color:var(--muted)}
@@ -1447,6 +1451,8 @@ const EN = {/*DICT*/
   "No se ha podido hacer": "That couldn't be done",
   "Abrir la app": "Open the app",
   "Cancela a menudo": "Often cancels",
+  "Desde el día 30, punto extra si ganas a alguien 5 o más niveles por encima. El nivel, calculado con un 6-4 6-4: cada set y cada juego que le ganes también suma.": "From day 30, an extra point if you beat someone 5+ levels above you. Level shown for a 6-4 6-4: every set and game you win counts too.",
+  "por ganar a alguien 5 o más niveles por encima. El nivel, calculado con un 6-4 6-4: cada set y cada juego que le ganes también suma.": "for beating someone 5+ levels above you. Level shown for a 6-4 6-4: every set and game you win counts too.",
   "¿Quién gana?": "Who wins?",
   "Pronostica": "Make your pick",
   "# voto": "$1 vote",
@@ -1458,6 +1464,7 @@ const EN = {/*DICT*/
   "✓ Acertaste": "✓ You got it",
   "✗ Fallaste": "✗ You missed",
   "Cambiar voto": "Change vote",
+  "Cambiar": "Change",
   "Pronósticos del club": "Club predictions",
   "Elige quién gana cada partido antes de que empiece: aquí arriba, en la Agenda o en Actividad. Cada acierto, 1 punto. En tu propio partido no se vota.": "Pick who wins each match in the Agenda or Activity, before it starts. Each right pick is 1 point. You can't vote on your own match.",
   "Pronosticadores": "Predictors",
@@ -3552,7 +3559,7 @@ function paintAgenda(d) {
     const right = '';
     const note = m.result ? '' : m.pending ? '<span class="ag-note">Resultado por confirmar</span>' : past ? '<span class="ag-note">Pendiente de resultado</span>' : '';
     return `<div class="box ag${mine ? ' mine' : ''}"><div class="ag-t"><b>${m.play_at.slice(11, 16)}</b>${m.result ? '<span class="ag-done">Jugado</span>' : ''}</div>
-      <div class="ag-m">${who(m.p1, m, 0)}${who(m.p2, m, 1)}${note || m.promo ? `<div class="ag-foot">${m.promo ? freeBadge() : ''}${note}</div>` : ''}${m.pred ? porraHTML(Object.assign(m.pred, { a: m.p1.id, winner: m.result && !m.result.walkover ? m.result.winner : null }), m.id, { id: m.p1.id, name: m.p1.full_name }, { id: m.p2.id, name: m.p2.full_name }) : ''}</div>${right}</div>`;
+      <div class="ag-m">${who(m.p1, m, 0)}${who(m.p2, m, 1)}${note || m.promo ? `<div class="ag-foot">${m.promo ? freeBadge() : ''}${note}</div>` : ''}${m.pred ? porraHTML(Object.assign(m.pred, { a: m.p1.id, winner: m.result && !m.result.walkover ? m.result.winner : null }), m.id, { id: m.p1.id, name: m.p1.full_name }, { id: m.p2.id, name: m.p2.full_name }, true) : ''}</div>${right}</div>`;
   };
   const days = Object.keys(byDay).sort();
   body.innerHTML = `<div class="ag-week"><button type="button" class="icon-btn sm" data-w="-1" aria-label="Semana anterior" ${agendaWeek <= -1 ? 'disabled' : ''}>${I.back}</button>
@@ -3577,9 +3584,16 @@ const reloadFeed = () => load('feed', 'feed', feedData, { force: true });
 const HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8.2 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.5 3.7 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>';
 const BUBBLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.2A8.5 8.5 0 1 1 20.5 11.5z"/></svg>';
 /* ── Pronósticos ── pr: {n1, n2, mine, open, winner}; a = quien retó, b = el retado */
-function porraHTML(pr, cid, a, b) {
+function porraHTML(pr, cid, a, b, compact) {
   if (!pr || pr.cancelled) return '';
   const mineMatch = isMe(a.id) || isMe(b.id), tot = (pr.n1 || 0) + (pr.n2 || 0);
+  if (compact) {   // Agenda: solo una barra fina y un botón
+    const canVote = pr.open && !mineMatch;
+    if (canVote && pr.changing) return `<div class="porra pc" data-ch="${cid}"><div class="pb"><button type="button" data-pick="${a.id}">${esc(first(a.name))}</button><button type="button" data-pick="${b.id}">${esc(first(b.name))}</button></div></div>`;
+    if (!tot && !canVote) return '';
+    const pa = tot ? Math.round((pr.n1 / tot) * 100) : 50;
+    return `<div class="porra pc" data-ch="${cid}">${tot ? `<div class="bar"><span style="width:${pa}%"></span><span style="width:${100 - pa}%"></span></div>` : ''}${canVote ? `<button type="button" class="pv" data-pchange="1">${pr.mine ? 'Cambiar' : '¿Quién gana?'}</button>` : ''}</div>`;
+  }
   if (pr.open && !mineMatch && (!pr.mine || pr.changing)) {
     return `<div class="porra" data-ch="${cid}"><div class="pq">¿Quién gana?<span>${tot ? `${tot} ${tot === 1 ? 'voto' : 'votos'}` : 'Pronostica'}</span></div>
       <div class="pb"><button type="button" data-pick="${a.id}">${esc(first(a.name))}</button><button type="button" data-pick="${b.id}">${esc(first(b.name))}</button></div></div>`;
