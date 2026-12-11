@@ -554,6 +554,7 @@ details.adm summary::-webkit-details-marker{display:none}
 .porra .lb{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:13.5px;font-weight:700}
 .porra .lb .me{color:var(--orange)}
 .porra .ok{color:var(--ok)}.porra .ko{color:var(--muted)}
+.pq-m{margin-top:10px;padding:14px 16px}.pq-w{font-size:12.5px;font-weight:700;color:var(--muted)}.pq-n{margin-top:2px;font-size:15px;font-weight:800}.pq-n a{color:inherit}.pq-n em{font-style:normal;font-weight:500;color:var(--muted)}
 .porra .chg{border:0;background:none;padding:0;margin-top:6px;font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:underline}
 .ag-foot .freebadge{margin-top:2px}
 .ag-note{font-size:12px;font-weight:600;color:var(--muted)}
@@ -1458,11 +1459,12 @@ const EN = {/*DICT*/
   "✗ Fallaste": "✗ You missed",
   "Cambiar voto": "Change vote",
   "Pronósticos del club": "Club predictions",
-  "Elige quién gana cada partido en la Agenda o en Actividad, antes de que empiece. Cada acierto, 1 punto. En tu propio partido no se vota.": "Pick who wins each match in the Agenda or Activity, before it starts. Each right pick is 1 point. You can't vote on your own match.",
+  "Elige quién gana cada partido antes de que empiece: aquí arriba, en la Agenda o en Actividad. Cada acierto, 1 punto. En tu propio partido no se vota.": "Pick who wins each match in the Agenda or Activity, before it starts. Each right pick is 1 point. You can't vote on your own match.",
   "Pronosticadores": "Predictors",
   "Aciertos": "Right picks",
   "Aún no hay partidos resueltos con votos.": "No matches with votes have finished yet.",
-  "Vota en la Agenda y vuelve cuando se jueguen.": "Vote in the Agenda and come back once they're played.",
+  "Vota arriba y vuelve cuando se jueguen.": "Vote above and come back once they're played.",
+  "Partidos por jugar": "Upcoming matches",
   "En tu propio partido no se vota.": "You can't vote on your own match.",
   "Este partido ya ha empezado: los pronósticos están cerrados.": "This match has started: predictions are closed.",
   "Elige a uno de los dos.": "Pick one of the two.",
@@ -3518,9 +3520,18 @@ function paintPorra(d) {
   const rows = d.rows.map((r, i) => { if (r.hits !== last) { pos = i + 1; last = r.hits; }
     return `<a class="prow${isMe(r.id) ? ' me' : ''}" href="#/jugador/${r.id}"><span class="pos">${pos}</span><span class="avw">${avatar(r, pos <= 3 ? 'top3' : '')}</span>
       <span class="who"><b>${esc(r.full_name)}</b><span>${r.hits} de ${r.total} acertados</span></span><span class="num"></span><span class="big">${r.hits}</span></a>`; }).join('');
-  body.innerHTML = `<div class="box" style="margin-top:14px"><b>Pronósticos del club</b><p class="hint" style="margin:6px 0 0;text-align:left">Elige quién gana cada partido en la Agenda o en Actividad, antes de que empiece. Cada acierto, 1 punto. En tu propio partido no se vota.</p></div>
+  const up = (d.upcoming || []).map((m) => `<div class="box pq-m"><div class="pq-w">${cap(fmtWhen(m.play_at))}</div>
+      <div class="pq-n"><a href="#/jugador/${m.p1.id}">${esc(m.p1.full_name)}</a> <em>vs</em> <a href="#/jugador/${m.p2.id}">${esc(m.p2.full_name)}</a></div>
+      ${porraHTML(Object.assign(m.pred, { a: m.p1.id }), m.id, { id: m.p1.id, name: m.p1.full_name }, { id: m.p2.id, name: m.p2.full_name })}</div>`).join('');
+  body.innerHTML = `${up ? `<div class="zone" style="margin-top:6px"><span>Partidos por jugar</span><span class="zr">${d.upcoming.length}</span></div>${up}` : ''}
+    <div class="box" style="margin-top:14px"><b>Pronósticos del club</b><p class="hint" style="margin:6px 0 0;text-align:left">Elige quién gana cada partido antes de que empiece: aquí arriba, en la Agenda o en Actividad. Cada acierto, 1 punto. En tu propio partido no se vota.</p></div>
     <div class="zone"><span>Pronosticadores</span><span class="zr">Aciertos</span></div>
-    <div class="list">${rows || '<div class="empty">Aún no hay partidos resueltos con votos.<br>Vota en la Agenda y vuelve cuando se jueguen.</div>'}</div>`;
+    <div class="list">${rows || '<div class="empty">Aún no hay partidos resueltos con votos.<br>Vota arriba y vuelve cuando se jueguen.</div>'}</div>`;
+  body.onclick = (e) => {
+    const pb = e.target.closest('button[data-pick], button[data-pchange]'); if (!pb) return;
+    const m = (d.upcoming || []).find((x) => x.id === Number(pb.closest('.porra').dataset.ch));
+    if (m) porraClick(pb, m.pred, () => paintPorra(d));
+  };
 }
 function paintAgenda(d) {
   const body = document.getElementById('body'); if (!body) return;
