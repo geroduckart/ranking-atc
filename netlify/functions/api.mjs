@@ -1417,6 +1417,30 @@ on('GET', 'porra', async ({ req }) => {
     rows: rows.map((r) => ({ id: r.id, full_name: r.full_name, photo_v: r.photo_v, hits: r.hits, total: r.total })) };
 });
 
+/** Panel del club: quién ha votado a quién (solo el admin). */
+on('GET', 'admin/predictions', async ({ req }) => {
+  await auth(req, { admin: true });
+  let rows = [];
+  try {
+    rows = await db()`select p.challenge_id as id, c.play_at::text as play_at, c.status, c.challenger, c.challenged,
+        a.full_name as n1, b.full_name as n2, v.id as voter, v.full_name as voter_name, p.pick, p.created_at,
+        (select m.winner from matches m where m.challenge_id = c.id and m.status = 'confirmed' and not m.walkover order by m.id desc limit 1) as winner
+      from predictions p join challenges c on c.id = p.challenge_id
+      join players a on a.id = c.challenger join players b on b.id = c.challenged join players v on v.id = p.player
+      where c.play_at > now() - interval '45 days'
+      order by c.play_at desc, c.id, p.created_at`;
+  } catch (e) { return { ready: false, matches: [] }; }
+  const by = new Map();
+  for (const r of rows) {
+    const id = Number(r.id);
+    if (!by.has(id)) by.set(id, { id, play_at: r.play_at, status: r.status, winner: r.winner,
+      p1: { id: r.challenger, name: r.n1, voters: [] }, p2: { id: r.challenged, name: r.n2, voters: [] } });
+    const m = by.get(id);
+    (r.pick === r.challenger ? m.p1 : m.p2).voters.push({ id: r.voter, name: r.voter_name });
+  }
+  return { ready: true, matches: [...by.values()] };
+});
+
 on('GET', 'agenda', async ({ req, url }) => {
   const me = await auth(req);
   const from = String(url.searchParams.get('from') || madridToday());
