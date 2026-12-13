@@ -1462,7 +1462,7 @@ const EN = {/*DICT*/
   "Pista y bolas": "Courts and balls",
   "Reservar pista": "Book a court",
   "Pistas: Almuñécar Tennis Club": "Courts: Almuñécar Tennis Club",
-  "Estadio Municipal · Almuñécar": "Municipal Stadium · Almuñécar",
+  "Ver en Google Maps": "Open in Google Maps",
   "Bolas: All Sport": "Balls: All Sport",
   "Pronósticos:": "Predictions:",
   "los jugadores solo ven el porcentaje de votos de cada partido; el club puede ver quién votó a quién.": "players only see the vote percentages for each match; the club can see who voted for whom.",
@@ -3166,7 +3166,7 @@ function infoBoxHTML() {
   const row = (href, ico, t, s, ext) => `<a class="inf-r" href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}><span class="inf-i" aria-hidden="true">${ico}</span><span class="inf-t"><b>${t}</b><span>${s}</span></span><span class="inf-a" aria-hidden="true">›</span></a>`;
   return `<div class="box inf"><div class="inf-h">Pista y bolas</div>
     ${row('tel:+34673369309', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>', 'Reservar pista', CLUB_INFO.phone, false)}
-    ${row(CLUB_INFO.court, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>', 'Pistas: Almuñécar Tennis Club', 'Estadio Municipal · Almuñécar', true)}
+    ${row(CLUB_INFO.court, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>', 'Pistas: Almuñécar Tennis Club', 'Ver en Google Maps', true)}
     ${row(CLUB_INFO.shop, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M5 5.5c4 3 4 10 0 13M19 5.5c-4 3-4 10 0 13"/></svg>', 'Bolas: All Sport', 'Calle Vélez, 23 · Almuñécar', true)}
   </div>`;
 }
