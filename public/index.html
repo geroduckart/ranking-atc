@@ -33,6 +33,9 @@
   --ok:#1F9D6B;--ok-soft:#E8F6F0;--bad:#B8431A;--gold:#F4E2A1;
   --font:'Figtree',system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
   --ease:cubic-bezier(0.23,1,0.32,1);--ease-ios:cubic-bezier(.32,.72,0,1);
+  /* Muelles al estilo iOS (bounce 0,18 y 0,02; duración percibida 0,42 s, total 0,63 s) */
+  --spring:linear(0,0.017,0.062,0.125,0.2,0.28,0.362,0.443,0.519,0.59,0.655,0.714,0.766,0.811,0.85,0.883,0.911,0.934,0.953,0.968,0.98,0.99,0.997,1.002,1.006,1.009,1.01,1.011,1.011,1.011,1.01,1.01,1.009,1.008,1.007,1.006,1.005,1.005,1.004,1.003,1.003,1.002,1.002,1.001,1.001,1.001,1.001,1,1);
+  --spring-soft:linear(0,0.017,0.06,0.119,0.187,0.26,0.333,0.404,0.471,0.534,0.591,0.643,0.69,0.732,0.769,0.802,0.83,0.855,0.876,0.895,0.911,0.925,0.936,0.946,0.955,0.962,0.968,0.974,0.978,0.982,0.985,0.987,0.989,0.991,0.993,0.994,0.995,0.996,0.997,0.997,0.998,0.998,0.999,0.999,0.999,0.999,0.999,0.999,1);
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
   /* Hueco bajo el menú: por encima de la barra de inicio de iOS para no activar Siri ni el gesto de inicio sin querer */
   --navb:max(var(--sab), 24px);
@@ -65,7 +68,7 @@ img{display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* Botones */
-.btn{box-shadow:0 6px 18px rgba(227,91,42,.28),inset 0 1px 0 rgba(255,255,255,.25);display:inline-flex;align-items:center;justify-content:center;gap:8px;height:56px;padding:0 26px;border-radius:999px;border:0;font-weight:700;font-size:17px;background:var(--orange);color:#fff;text-decoration:none;transition:transform 160ms var(--ease),background-color 160ms ease}
+.btn{box-shadow:0 6px 18px rgba(227,91,42,.28),inset 0 1px 0 rgba(255,255,255,.25);display:inline-flex;align-items:center;justify-content:center;gap:8px;height:56px;padding:0 26px;border-radius:999px;border:0;font-weight:700;font-size:17px;background:var(--orange);color:#fff;text-decoration:none;transition:transform 420ms var(--spring),background-color 200ms ease}
 .btn:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){.btn:hover{background:var(--orange-hover)}}
 .btn[disabled]{opacity:.5;pointer-events:none}
@@ -343,14 +346,14 @@ h1.h{margin:16px 0 0;font-size:30px;line-height:1.05;font-weight:700;letter-spac
 .champ b{display:block;font-size:22px;margin-top:4px;color:var(--gold)}
 
 /* Hojas y avisos */
-.sheet-bg{position:absolute;inset:0;z-index:50;background:rgba(11,27,51,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fadeBg 200ms both}
+.sheet-bg{position:absolute;inset:0;z-index:50;background:rgba(11,27,51,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fadeBg 320ms ease-out both}
 @keyframes fadeBg{from{opacity:0}to{opacity:1}}
-.sheet{width:calc(100% - 20px);max-width:460px;margin-bottom:calc(10px + var(--sab));background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid rgba(255,255,255,.85);box-shadow:0 20px 50px rgba(15,23,32,.25),inset 0 1px 0 #fff;border-radius:34px;padding:24px 22px 20px;animation:sheetUp 320ms cubic-bezier(.32,.72,0,1) both;max-height:90vh;overflow:auto}
-@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet{width:calc(100% - 20px);max-width:460px;margin-bottom:calc(10px + var(--sab));background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid rgba(255,255,255,.85);box-shadow:0 20px 50px rgba(15,23,32,.25),inset 0 1px 0 #fff;border-radius:34px;padding:24px 22px 20px;animation:sheetUp 630ms var(--spring-soft) both;max-height:90vh;overflow:auto}
+@keyframes sheetUp{from{transform:translateY(105%)}to{transform:none}}
 .sheet h2{margin:0;font-size:21px;line-height:1.25}
 .sheet p{margin:8px 0 0;color:var(--muted);font-size:15px;line-height:1.45}
-.toast{position:absolute;left:50%;bottom:calc(var(--navb) + 76px);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);transform:translateX(-50%);text-align:center;background:rgba(15,23,32,.82);color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:60;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(15,23,32,.25);animation:toastUp 240ms var(--ease) both}
-@keyframes toastUp{from{transform:translate(-50%,24px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.toast{position:absolute;left:50%;bottom:calc(var(--navb) + 76px);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);transform:translateX(-50%);text-align:center;background:rgba(15,23,32,.82);color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:60;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(15,23,32,.25);animation:toastUp 560ms var(--spring) both}
+@keyframes toastUp{from{transform:translate(-50%,28px) scale(.96);opacity:0}40%{opacity:1}to{transform:translate(-50%,0);opacity:1}}
 .toast.ok{background:rgba(31,157,107,.88)}
 .spinner{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--orange);animation:spin 600ms linear infinite;margin:60px auto}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -382,7 +385,9 @@ details.adm summary::-webkit-details-marker{display:none}
 .setrow span{text-align:center;color:var(--muted);font-weight:700}
 
 /* Pulsables: confirman el toque */
-.prow,.chip,.icon-btn,.act,.mrow,.tile,.seg button,.tabs button,.link{transition:transform 160ms var(--ease),background-color 160ms ease,color 160ms ease}
+.prow,.chip,.icon-btn,.act,.mrow,.tile,.seg button,.tabs button,.link{transition:transform 420ms var(--spring),background-color 200ms ease,color 200ms ease}
+/* al pulsar se hunde rápido; al soltar vuelve con el muelle */
+.prow:active,.chip:active,.icon-btn:active,.act:active,.mrow:active,.tile:active,.seg button:active,.tabs button:active,.btn:active{transition-duration:120ms;transition-timing-function:var(--ease)}
 .prow:active,.mrow:active{transform:scale(.985)}
 .chip:active,.icon-btn:active,.seg button:active,.tabs button:active{transform:scale(.96)}
 .act:active{transform:scale(.9)}
@@ -520,7 +525,7 @@ details.adm summary::-webkit-details-marker{display:none}
 .injbox .btns{margin:0 0 0 auto;flex:none}
 @media (prefers-reduced-motion: reduce){.injdot svg,.injpill svg,.injbox .ic svg{animation:none}}
 .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:14px;padding:4px;border-radius:999px;background:var(--soft)}
-.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--card);box-shadow:0 1px 2px rgba(15,23,32,.06),0 4px 12px rgba(15,23,32,.06);transition:transform 240ms cubic-bezier(.23,1,.32,1)}
+.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--card);box-shadow:0 1px 2px rgba(15,23,32,.06),0 4px 12px rgba(15,23,32,.06);transition:transform 560ms var(--spring)}
 .seg[data-i="1"] i{transform:translateX(100%)}
 .seg button{position:relative;z-index:1;border:0;background:none;padding:10px 0;font:inherit;font-size:14.5px;font-weight:700;color:var(--muted);border-radius:999px;transition:color 200ms ease,transform 140ms ease-out}
 .seg button[aria-selected="true"]{color:var(--ink)}
@@ -602,24 +607,40 @@ details.adm summary::-webkit-details-marker{display:none}
 .promo.dark{background:rgba(227,91,42,.16);border-color:rgba(247,162,126,.4);color:rgba(255,255,255,.9);text-align:center;max-width:320px}
 .promo.dark b{color:var(--peach)}
 /* ── Movimiento ─────────────────────────────────────────────────────── */
-/* Entrar en una ficha: deslizamiento corto. Volver: más rápido. Cambiar de pestaña (decenas de veces al día):
-   solo un fundido muy breve; el movimiento ya lo cuenta la pastilla del menú. */
-.screen.push{animation:pushIn 240ms var(--ease) both}
-.screen.pop{animation:popIn 180ms var(--ease) both}
+/* Transiciones de pantalla al estilo iOS: la pantalla vieja (una copia fantasma) se va mientras entra la nueva,
+   con muelle sin rebote. Al abrir una ficha, la vieja se aparta en paralaje; al cambiar de pestaña, un fundido cruzado con deriva leve. */
+.screen.push{animation:pushMove 630ms var(--spring-soft) both,fadeInD 300ms 60ms ease-out both}
+.screen.pop{animation:popMove 560ms var(--spring-soft) both,fadeInD 260ms 50ms ease-out both}
 .screen.still{animation:none}
-.screen.tab-r,.screen.tab-l{animation:tabIn 140ms ease-out both}
-@keyframes tabIn{from{opacity:0}to{opacity:1}}
-@keyframes pushIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
-@keyframes popIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+.screen.tab-r{animation:tabMoveR 560ms var(--spring-soft) both,fadeInD 260ms 70ms ease-out both}
+.screen.tab-l{animation:tabMoveL 560ms var(--spring-soft) both,fadeInD 260ms 70ms ease-out both}
+.screen.reveal{animation:fadeInD 320ms ease-out both}
+@keyframes pushMove{from{transform:translateX(44px)}to{transform:none}}
+@keyframes popMove{from{transform:translateX(-28px)}to{transform:none}}
+@keyframes tabMoveR{from{transform:translateX(14px)}to{transform:none}}
+@keyframes tabMoveL{from{transform:translateX(-14px)}to{transform:none}}
+@keyframes fadeInD{from{opacity:0}to{opacity:1}}
+/* La vieja se va antes de que la nueva sea visible del todo: casi no se ven las dos a la vez */
+.ghost{position:absolute;left:0;right:0;z-index:5;pointer-events:none;will-change:transform,opacity}
+.ghost *{animation:none!important;transition:none!important}
+.ghost.push{animation:ghostPush 260ms ease-out both}
+.ghost.pop{animation:ghostPop 240ms ease-out both}
+.ghost.tab-r{animation:ghostTabR 170ms ease-out both}
+.ghost.tab-l{animation:ghostTabL 170ms ease-out both}
+@keyframes ghostPush{to{opacity:0;transform:translateX(-28px) scale(.985)}}
+@keyframes ghostPop{to{opacity:0;transform:translateX(32px)}}
+@keyframes ghostTabR{to{opacity:0;transform:translateX(-10px)}}
+@keyframes ghostTabL{to{opacity:0;transform:translateX(10px)}}
+@media (prefers-reduced-motion:reduce){.ghost{display:none}}
 /* Listas largas: el móvil solo maqueta y pinta lo que está en pantalla */
 .post{content-visibility:auto;contain-intrinsic-size:auto 150px}
 img.av{background:var(--soft)}
-.rise{animation:rise 340ms var(--ease) backwards;animation-delay:calc(var(--i,0) * 24ms)}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.rise{animation:rise 520ms var(--spring-soft) backwards;animation-delay:calc(var(--i,0) * 32ms)}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.99)}40%{opacity:1}}
 /* Pestañas con pastilla que se desliza */
 .tabs.slide{position:relative}
 .tabs.slide::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 12px) / 2);border-radius:999px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);
-  transform:translateX(calc(var(--t,0) * (100% + 4px)));transition:transform 300ms var(--ease-ios)}
+  transform:translateX(calc(var(--t,0) * (100% + 4px)));transition:transform 560ms var(--spring)}
 .tabs.slide button{position:relative;z-index:1;transition:color 220ms ease,transform 160ms var(--ease)}
 .tabs.slide button[aria-selected="true"]{background:transparent;box-shadow:none;color:var(--navy)}
 .tabs.slide button:active{transform:scale(.96)}
@@ -635,14 +656,14 @@ img.av{background:var(--soft)}
 .sk-row{height:56px}
 .sk-card{width:min(272px,78vw);aspect-ratio:3/3.85;margin:56px auto 0;border-radius:26px}
 /* Hojas: salida animada y asa para arrastrar */
-.sheet-bg.out{animation:fadeOut 200ms ease-out both;pointer-events:none}
-.sheet-bg.out .sheet{animation:sheetDown 220ms var(--ease) both}
+.sheet-bg.out{animation:fadeOut 260ms ease-out both;pointer-events:none}
+.sheet-bg.out .sheet{animation:sheetDown 280ms cubic-bezier(.4,0,.6,1) both}
 @keyframes fadeOut{to{opacity:0}}
 @keyframes sheetDown{to{transform:translateY(110%)}}
 .grab{height:24px;margin:-16px -22px 4px;display:flex;justify-content:center;align-items:center;touch-action:none;cursor:grab}
 .grab::before{content:"";width:40px;height:5px;border-radius:9px;background:rgba(15,23,32,.16)}
-.toast.out{animation:toastOut 180ms ease-out both}
-@keyframes toastOut{to{transform:translate(-50%,14px);opacity:0}}
+.toast.out{animation:toastOut 220ms ease-out both}
+@keyframes toastOut{to{transform:translate(-50%,10px) scale(.97);opacity:0}}
 .btn .bspin{width:18px;height:18px;border-radius:50%;border:2.2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin 600ms linear infinite}
 .btn.ghost .bspin{border-color:rgba(15,23,32,.14);border-top-color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important}}
@@ -2150,14 +2171,37 @@ if (EN_ON || window.__col) {
   if (EN_ON) document.title = 'ATC Ranking · Almuñécar Tennis Club';
 }
 let renderSeq = -1, NAV_DIR = '';
+/* Copia fantasma de la pantalla que se va: se anima saliendo mientras entra la nueva (como en iOS). */
+const SCREEN_ANIMS = ['push', 'pop', 'tab-r', 'tab-l', 'reveal'];
+function ghostOut(old, dir) {
+  $shell.querySelectorAll(':scope > .ghost').forEach((g) => g.remove());
+  const r = old.getBoundingClientRect(), sr = $shell.getBoundingClientRect();
+  if (r.bottom < sr.top || r.top > sr.bottom) return;
+  const g = document.createElement('div');
+  g.className = 'ghost ' + dir; g.setAttribute('aria-hidden', 'true'); g.style.top = (r.top - sr.top) + 'px';
+  const c = old.cloneNode(true);
+  c.classList.remove(...SCREEN_ANIMS); c.classList.add('still');
+  c.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+  c.querySelectorAll('.rise').forEach((el) => el.classList.remove('rise'));
+  g.appendChild(c);
+  $shell.insertBefore(g, $navslot);
+  const kill = () => g.remove();
+  g.addEventListener('animationend', kill, { once: true });
+  setTimeout(kill, 700);
+}
 function render(html) {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   const again = renderSeq === seq; renderSeq = seq;
   const top = KEEP ? $scroll.scrollTop : 0;
+  const old = $app.querySelector('.screen');
+  const dir = !KEEP && !again && NAV_DIR ? NAV_DIR : '';
+  const fromSkel = KEEP && old && old.querySelector('.skel');
+  if (dir && old && !REDUCE.matches) ghostOut(old, dir);
   $app.innerHTML = html;
   const main = $app.querySelector('.screen');
-  // Entrada: hacia dentro (push), hacia atrás (pop) o fundido; un repintado con datos nuevos no se anima
-  if (main) { if (KEEP) main.classList.add('still'); else if (!again && NAV_DIR) main.classList.add(NAV_DIR); }
+  // Entrada: hacia dentro (push), hacia atrás (pop) o fundido; un repintado con datos nuevos no se anima,
+  // salvo cuando sustituye al esqueleto de carga (aparece con un fundido suave)
+  if (main) { if (KEEP) main.classList.add(fromSkel ? 'reveal' : 'still'); else if (dir) main.classList.add(dir); }
   mountNav($app.querySelector('.nav'));      // el menú se saca del contenido y se ancla a la carcasa
   $scroll.scrollTop = top;
 }
@@ -2179,6 +2223,7 @@ function mountNav(n) {
 }
 /* ── Menú: la pastilla se estira hacia la pestaña nueva y se recoge al llegar (como el agua). ── */
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)');
+const SPRING = getComputedStyle(document.documentElement).getPropertyValue('--spring').trim() || 'cubic-bezier(.32,.72,0,1)';
 const navLinks = (nav) => nav.querySelectorAll(':scope > a');
 function navGeom(nav, i) { const a = navLinks(nav)[i]; return { l: a.offsetLeft, w: a.offsetWidth, t: a.offsetTop, h: a.offsetHeight }; }
 /* La pastilla mide lo mismo que una pestaña y solo se desplaza con translateX (compositor: fluida aunque la pantalla esté pintando). */
@@ -2212,10 +2257,11 @@ function moveInd(nav, i, { instant = false } = {}) {
   const from = navX(nav);
   nav._i = i;
   if (instant || hidden || REDUCE.matches || Math.abs(from - to) < 1) { navPlace(nav, to); return; }
-  const dur = Math.round(Math.min(380, 300 + Math.abs(to - from) * 0.25));
   navPlace(nav, to);
-  ind.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }],
-    { duration: dur, easing: 'cubic-bezier(.32,.72,0,1)' });
+  // Muelle con un rebote casi imperceptible (el mismo que usa iOS en sus pestañas)
+  const kf = [{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }];
+  try { ind.animate(kf, { duration: 630, easing: SPRING }); }
+  catch (e) { ind.animate(kf, { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' }); }
 }
 /* Tocar: la pastilla sale en el mismo instante, antes de que cargue la pantalla. Arrastrar: la pastilla sigue al dedo. */
 function bindNav(nav) {
