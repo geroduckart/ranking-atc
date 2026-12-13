@@ -544,6 +544,13 @@ details.adm summary::-webkit-details-marker{display:none}
 .ag-p.won b{font-weight:800}.ag-p.lost b{color:var(--muted)}
 .ag-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .seg.three{grid-template-columns:1fr 1fr 1fr}.seg.three i{width:calc((100% - 8px) / 3)}.seg[data-i="2"] i{transform:translateX(200%)}
+.inf{margin-top:14px;padding:6px 16px}
+.inf-h{padding:10px 0 4px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.inf-r{display:flex;align-items:center;gap:12px;min-height:56px;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}
+.inf-r:first-of-type{border-top:0}
+.inf-i{flex:none;width:36px;height:36px;border-radius:10px;background:var(--orange-soft);color:var(--orange);display:flex;align-items:center;justify-content:center}.inf-i svg{width:18px;height:18px}
+.inf-t{flex:1;min-width:0;display:flex;flex-direction:column}.inf-t b{font-size:15px}.inf-t span{font-size:13px;color:var(--muted)}
+.inf-a{color:var(--muted);font-size:22px}
 .porra{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--soft)}
 .porra .pq{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
 .porra .pq span{letter-spacing:0;text-transform:none;font-size:12.5px;font-weight:600;color:var(--muted)}
@@ -1452,6 +1459,10 @@ const EN = {/*DICT*/
   "No se ha podido hacer": "That couldn't be done",
   "Abrir la app": "Open the app",
   "Cancela a menudo": "Often cancels",
+  "Pista y bolas": "Courts and balls",
+  "Reservar pista": "Book a court",
+  "Pistas: Estadio Municipal": "Courts: Municipal Stadium",
+  "Bolas: All Sport": "Balls: All Sport",
   "Pronósticos:": "Predictions:",
   "los jugadores solo ven el porcentaje de votos de cada partido; el club puede ver quién votó a quién.": "players only see the vote percentages for each match; the club can see who voted for whom.",
   "Desde el día 30, punto extra si ganas a alguien 5 o más niveles por encima. El nivel, calculado con un 6-4 6-4: cada set y cada juego que le ganes también suma.": "From day 30, an extra point if you beat someone 5+ levels above you. Level shown for a 6-4 6-4: every set and game you win counts too.",
@@ -3144,6 +3155,20 @@ async function screenRetos() {
   load('retos', 'retos', paintRetos, { skeleton: () => { body.innerHTML = spinner(); } });
 }
 const reloadRetos = () => load('retos', 'retos', paintRetos, { force: true });
+/* Pista y bolas: dónde reservar, dónde jugar y dónde comprar bolas */
+const CLUB_INFO = {
+  phone: '673 369 309',
+  court: 'https://www.google.com/maps/search/?api=1&query=Estadio+Municipal+Francisco+Bonet+Calle+Puerto+de+la+Cruz+3+Almu%C3%B1%C3%A9car',
+  shop: 'https://www.google.com/maps/search/?api=1&query=All+Sport+Calle+V%C3%A9lez+23+Almu%C3%B1%C3%A9car',
+};
+function infoBoxHTML() {
+  const row = (href, ico, t, s, ext) => `<a class="inf-r" href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}><span class="inf-i" aria-hidden="true">${ico}</span><span class="inf-t"><b>${t}</b><span>${s}</span></span><span class="inf-a" aria-hidden="true">›</span></a>`;
+  return `<div class="box inf"><div class="inf-h">Pista y bolas</div>
+    ${row('tel:+34673369309', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>', 'Reservar pista', CLUB_INFO.phone, false)}
+    ${row(CLUB_INFO.court, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>', 'Pistas: Estadio Municipal', 'Calle Puerto de la Cruz, 3 · Almuñécar', true)}
+    ${row(CLUB_INFO.shop, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M5 5.5c4 3 4 10 0 13M19 5.5c-4 3-4 10 0 13"/></svg>', 'Bolas: All Sport', 'Calle Vélez, 23 · Almuñécar', true)}
+  </div>`;
+}
 function paintRetos(d, o) {
   const body = document.getElementById('body'); if (!body) return;
   if (!o.cached) refreshMe().then(updateDot).catch(() => {});
@@ -3177,6 +3202,7 @@ function paintRetos(d, o) {
     ...waiting.map((c) => card(c, `<p class="ctl-row"><span class="wait">Esperando respuesta</span>${c.iAmChallenger ? `<span aria-hidden="true">·</span><button type="button" class="linkbtn" data-cancel="${c.id}" data-st="pending" data-rival="${esc(first(c.rival.name))}">Cancelar reto</button>` : ''}</p>`)),
   ].join(''));
   html += sec('Partidos programados', scheduled.map((c) => card(c, cancelLink(c))).join(''));
+  html += infoBoxHTML();
   html += sec('Historial', past.map((c) => {
     const m = c.match;
     if (c.status === 'done' && m) {
@@ -3897,6 +3923,7 @@ function screenHow() {
     <div class="top">${backBtn(back)}<div class="title">Cómo funciona</div><div style="width:44px"></div></div>
     <p class="sub" style="margin:16px 4px 4px">En dos minutos sabes de qué va la liga. Lo que está en negrita es lo que tienes que recordar.</p>
 
+    ${infoBoxHTML()}
     <h2>1. Retas a quien quieras</h2>
     <div class="howbox"><ul>
       <li><b>Durante los primeros 30 días puedes retar a cualquier jugador.</b> Aprovéchalo: desde el día 30 solo puedes retar a tu grupo de 8 de la clasificación y a los grupos de justo encima y justo debajo.</li>

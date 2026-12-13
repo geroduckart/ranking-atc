@@ -223,7 +223,8 @@ const stakesLine = (s) => `Ganando 2-0: ${signed(s.win)} nivel · +${s.ptsWin} p
 function bandBlock(st, S, aId, bId) {
   const day = Math.round((new Date(madridToday()) - new Date(S.starts_on)) / 864e5) + 1;
   if (S.phase !== 'regular' || day < R.BAND_FROM_DAY) return null;
-  const order = [...st.qualified, ...st.others].map((r) => r.id);
+  // Mismo orden que se ve en la clasificación («si acabara hoy»), para que los grupos coincidan con lo que ve el jugador
+  const order = [...st.qualified, ...st.others].sort((x, y) => (x.ppos ?? 999) - (y.ppos ?? 999)).map((r) => r.id);
   const ia = order.indexOf(aId), ib = order.indexOf(bId);
   if (ia < 0 || ib < 0) return null;
   const ga = R.bandOf(ia), gb = R.bandOf(ib);
