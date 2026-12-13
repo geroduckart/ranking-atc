@@ -118,6 +118,16 @@ textarea.input{height:auto;padding:12px 14px;resize:none;font-size:15px;line-hei
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;position:sticky;top:calc(8px + var(--sat));z-index:15}
 .top .title{padding:9px 16px;border-radius:999px;background:var(--glass-strong);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-line);box-shadow:0 4px 14px rgba(15,23,32,.07),inset 0 1px 0 rgba(255,255,255,.9)}
 .top .title{font-size:16px;font-weight:700}
+/* Al hacer scroll, el contenido se difumina bajo la barra superior en vez de verse detrás de los botones */
+.top:has(.title)::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:-18px;right:-18px;
+  top:calc(-8px - var(--sat));bottom:-18px;background:linear-gradient(#F3F1ED 55%,rgba(243,241,237,.85) 75%,rgba(243,241,237,0))}
+/* Selector de archivo propio (el del sistema queda feo y sale en el idioma del móvil) */
+.filepick{display:flex;align-items:center;gap:10px;margin-top:6px;padding:8px 8px 8px 8px;border:1px solid var(--line);border-radius:16px;background:#fff;cursor:pointer}
+.filepick input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.filepick .fp-b{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;background:var(--soft);color:var(--navy);font-size:14px;font-weight:700;transition:transform 160ms var(--ease)}
+.filepick:active .fp-b{transform:scale(.96)}
+.filepick .fp-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--muted);font-weight:500}
+.filepick.has .fp-n{color:var(--ink)}
 h1.h{margin:16px 0 0;font-size:30px;line-height:1.05;font-weight:700;letter-spacing:-.02em}
 .sub{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}
 .label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -1312,6 +1322,14 @@ const EN = {/*DICT*/
   "Ya no se podrá jugar nada más en esta temporada.": "Nothing more can be played this season.",
   "Temporada cerrada.": "Season closed.",
   "No se ha podido exportar.": "Export failed.",
+  "Resumen por WhatsApp": "WhatsApp summary",
+  "Llega a todos los jugadores que aceptaron WhatsApp, por privado, con la plantilla «resumen_temporada». Lleva la imagen arriba y debajo: «Ranking ATC · título» y los días que quedan.": "Goes privately to every player who accepted WhatsApp, using the “resumen_temporada” template. The image goes on top, and below it: “Ranking ATC · title” and the days left.",
+  "Título": "Title",
+  "Por ejemplo: Primer cuarto de temporada": "For example: First quarter of the season",
+  "Imagen (PNG o JPG)": "Image (PNG or JPG)",
+  "Elegir imagen": "Choose image",
+  "Ninguna elegida": "None chosen",
+  "Enviar resumen a todos": "Send summary to everyone",
   "Aviso para el tablón": "Notice for the board",
   "Por ejemplo: quedan 10 días de fase regular…": "For example: 10 days of regular phase left…",
   "Publicar": "Publish",
@@ -4248,7 +4266,7 @@ function paintAdmin() {
     body = `<div class="box"><b>Resumen por WhatsApp</b>
       <p class="hint" style="margin:6px 0 10px;text-align:left">Llega a todos los jugadores que aceptaron WhatsApp, por privado, con la plantilla «resumen_temporada». Lleva la imagen arriba y debajo: «Ranking ATC · título» y los días que quedan.</p>
       <label class="field">Título<input class="input" id="bc-title" maxlength="60" placeholder="Por ejemplo: Primer cuarto de temporada"></label>
-      <label class="field" style="margin-top:8px">Imagen (PNG o JPG)<input class="input" id="bc-img" type="file" accept="image/png,image/jpeg"></label>
+      <div class="field" style="margin-top:8px">Imagen (PNG o JPG)<label class="filepick" id="bc-pick"><input id="bc-img" type="file" accept="image/png,image/jpeg"><span class="fp-b">Elegir imagen</span><span class="fp-n" id="bc-name">Ninguna elegida</span></label></div>
       <button type="button" class="btn sm" id="bcast" style="margin-top:10px">Enviar resumen a todos</button></div>
     <form class="box" id="pf"><label class="field">Aviso para el tablón<textarea class="input" name="body" rows="4" maxlength="1000" placeholder="Por ejemplo: quedan 10 días de fase regular…"></textarea></label>
       <button class="btn sm navy" style="margin-top:10px">Publicar</button></form>
@@ -4260,6 +4278,12 @@ function paintAdmin() {
     <div style="margin-top:10px" id="ab">${body}</div>
   </main>${nav('perfil')}`);
   const root = document.getElementById('ab');
+  root.addEventListener('change', (e) => {
+    if (e.target.id !== 'bc-img') return;
+    const f = e.target.files[0], n = document.getElementById('bc-name');
+    n.textContent = f ? f.name : (EN_ON ? 'None chosen' : 'Ninguna elegida');
+    document.getElementById('bc-pick').classList.toggle('has', !!f);
+  });
   if (adminTab === 'votos') admVotes();
   document.getElementById('atabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { adminTab = b.dataset.tab; paintAdmin(); } });
   root.addEventListener('click', async (e) => {
@@ -4320,14 +4344,15 @@ function paintAdmin() {
       }
       if (b.id === 'bcast') {
         const title = document.getElementById('bc-title').value.trim(), file = document.getElementById('bc-img').files[0];
-        if (!title) return toast('Escribe el título del resumen.');
-        if (!file) return toast('Elige la imagen del resumen.');
-        if (file.size > 5 * 1024 * 1024) return toast('La imagen pesa demasiado (máximo 5 MB).');
+        if (!title) return toast(EN_ON ? 'Write the summary title.' : 'Escribe el título del resumen.');
+        if (!file) return toast(EN_ON ? 'Choose the summary image.' : 'Elige la imagen del resumen.');
+        if (file.size > 5 * 1024 * 1024) return toast(EN_ON ? 'The image is too large (max 5 MB).' : 'La imagen pesa demasiado (máximo 5 MB).');
         const info = await busy(b, () => api('POST', 'admin/broadcast', { dry: true }));
-        if (!(await confirmBox('¿Enviar el resumen?', `Llegará por WhatsApp a <b>${info.count} jugadores</b> (unos ${String(info.cost).replace('.', ',')} € en Meta). Título: «${esc(title)}» · quedan ${info.daysLeft} días.`, 'Enviar'))) return;
+        if (!(await (EN_ON ? confirmBox('Send the summary?', `It will reach <b>${info.count} players</b> by WhatsApp (about €${info.cost} in Meta fees). Title: “${esc(title)}” · ${info.daysLeft} days left.`, 'Send')
+          : confirmBox('¿Enviar el resumen?', `Llegará por WhatsApp a <b>${info.count} jugadores</b> (unos ${String(info.cost).replace('.', ',')} € en Meta). Título: «${esc(title)}» · quedan ${info.daysLeft} días.`, 'Enviar')))) return;
         const image = await new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = ko; fr.readAsDataURL(file); });
         const r = await busy(b, () => api('POST', 'admin/broadcast', { title, image }));
-        toast(r.failed ? `Enviado a ${r.sent}. Han fallado ${r.failed}: míralos en Agenda → WhatsApp.` : `Resumen enviado a ${r.sent} jugadores.`, !r.failed);
+        toast(EN_ON ? (r.failed ? `Sent to ${r.sent}. ${r.failed} failed: see Agenda → WhatsApp.` : `Summary sent to ${r.sent} players.`) : (r.failed ? `Enviado a ${r.sent}. Han fallado ${r.failed}: míralos en Agenda → WhatsApp.` : `Resumen enviado a ${r.sent} jugadores.`), !r.failed);
         return screenAdmin();
       }
       if (b.id === 'backup') {
