@@ -34,6 +34,8 @@
   --font:'Figtree',system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
   --ease:cubic-bezier(0.23,1,0.32,1);--ease-ios:cubic-bezier(.32,.72,0,1);
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+  /* Hueco bajo el menú: por encima de la barra de inicio de iOS para no activar Siri ni el gesto de inicio sin querer */
+  --navb:calc(max(var(--sab), 20px) + 14px);
   /* Liquid glass */
   --glass:rgba(255,255,255,.58);--glass-strong:rgba(255,255,255,.78);--glass-line:rgba(255,255,255,.75);
   --glass-blur:blur(22px) saturate(180%);
@@ -56,7 +58,7 @@ button{cursor:pointer}
 a{color:var(--orange);text-decoration:none}
 img{display:block}
 #app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative}
-.screen{animation:screenIn 160ms ease-out both;padding:calc(12px + var(--sat)) 18px calc(124px + var(--sab));}
+.screen{animation:screenIn 160ms ease-out both;padding:calc(12px + var(--sat)) 18px calc(var(--navb) + 110px);}
 .screen.nonav{padding-bottom:calc(32px + var(--sab))}
 @keyframes screenIn{from{opacity:0}to{opacity:1}}
 .hidden{display:none!important}
@@ -254,40 +256,27 @@ h1.h{margin:16px 0 0;font-size:30px;line-height:1.05;font-weight:700;letter-spac
 .pagehead{padding:10px 2px 0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .linkbtn{background:none;border:0;padding:6px 10px;font:inherit;font-size:14px;font-weight:700;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* Barra inferior */
-.nav{position:absolute;z-index:30;left:0;right:0;bottom:calc(10px + var(--sab));margin:0 auto;width:calc(100% - 32px);max-width:288px;height:58px;
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;padding:5px;border-radius:999px;
-  /* Cristal tipo iOS: tinte marino translúcido, desenfoque fuerte y el fondo oscurecido para que siga siendo azul sobre fondo claro */
-  background:linear-gradient(180deg,rgba(22,44,80,.48),rgba(8,20,40,.58));
-  -webkit-backdrop-filter:blur(32px) saturate(190%) brightness(.5);backdrop-filter:blur(32px) saturate(190%) brightness(.5);
-  box-shadow:0 18px 40px rgba(6,15,30,.28),0 2px 6px rgba(6,15,30,.14),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 0 .5px rgba(255,255,255,.12);
+.nav{position:absolute;z-index:30;left:0;right:0;bottom:var(--navb);margin:0 auto;width:calc(100% - 32px);max-width:288px;height:62px;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;padding:7px;border-radius:999px;
+  background:rgba(11,27,51,.74);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  box-shadow:0 14px 34px rgba(11,27,51,.32),inset 0 1px 0 rgba(255,255,255,.07);
   -webkit-transform:translateZ(0);transform:translateZ(0)}
-/* Canto de luz (más brillante arriba a la izquierda) y reflejo suave en la parte de arriba */
-.nav::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:3;
-  background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 35%,rgba(255,255,255,0) 60%,rgba(255,255,255,.22));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.nav::after{content:'';position:absolute;left:12%;right:12%;top:1px;height:40%;border-radius:999px;pointer-events:none;z-index:0;
-  background:radial-gradient(60% 100% at 50% 0,rgba(255,255,255,.16),rgba(255,255,255,0) 70%)}
 .nav{touch-action:none;-webkit-user-select:none;user-select:none}
 .nav a,.nav-hi>span{height:48px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
   font-size:0;font-weight:600;position:relative;transition:transform 160ms cubic-bezier(.23,1,.32,1)}
-.nav a{color:rgba(214,226,245,.55);z-index:1;-webkit-touch-callout:none;-webkit-user-drag:none}
+.nav a{color:rgba(232,239,250,.62);z-index:1;-webkit-touch-callout:none;-webkit-user-drag:none}
 .nav a svg,.nav-hi svg{width:23px;height:23px;stroke-width:1.8}
 .nav .press{transform:scale(.96)}
 /* La pastilla y la copia blanca de los iconos se recortan con la misma forma: al deslizarse,
    el icono se vuelve blanco justo donde pasa la pastilla. */
 .nav-ind,.nav-hi{position:absolute;inset:0;pointer-events:none;transition:opacity 200ms ease}
-.nav-ind{z-index:0;background:var(--orange);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
-/* Solo iconos; el nombre aparece únicamente dentro de la pastilla activa. Al arrastrar, vuelve a solo iconos. */
-.nav a>span:not(.dot){display:none}
+.nav-ind{z-index:0;background:var(--orange)}
+.nav a>span:not(.dot),.nav-hi>span>span:not(.dot){display:none}
+/* el icono gris de la pestaña activa se oculta bajo la pastilla para que no asome detrás del blanco */
 .nav a[aria-current] svg{opacity:0}
-.nav-hi>span{gap:1px}
-.nav-hi>span>span:not(.dot){font-size:10px;font-weight:700;letter-spacing:.01em;line-height:1}
-.nav-hi svg{width:20px;height:20px}
-.nav.lift .nav-hi>span>span:not(.dot){display:none}
-.nav.lift .nav-hi svg{width:23px;height:23px}
 .nav.lift a[aria-current] svg{opacity:1}
 .nav-hi{z-index:2;padding:5px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;color:#fff}
-.nav.lift .nav-ind{background:var(--orange);opacity:.9}
+.nav.lift .nav-ind{background:var(--orange)}
 .nav .dot{position:absolute;top:3px;font-size:10.5px!important;left:calc(50% + 5px);min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:var(--orange);color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--navy)}
 
 /* Login */
@@ -363,7 +352,7 @@ h1.h{margin:16px 0 0;font-size:30px;line-height:1.05;font-weight:700;letter-spac
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .sheet h2{margin:0;font-size:21px;line-height:1.25}
 .sheet p{margin:8px 0 0;color:var(--muted);font-size:15px;line-height:1.45}
-.toast{position:absolute;left:50%;bottom:calc(96px + var(--sab));-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);transform:translateX(-50%);text-align:center;background:rgba(15,23,32,.82);color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:60;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(15,23,32,.25);animation:toastUp 240ms var(--ease) both}
+.toast{position:absolute;left:50%;bottom:calc(var(--navb) + 76px);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);transform:translateX(-50%);text-align:center;background:rgba(15,23,32,.82);color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:60;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(15,23,32,.25);animation:toastUp 240ms var(--ease) both}
 @keyframes toastUp{from{transform:translate(-50%,24px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 .toast.ok{background:rgba(31,157,107,.88)}
 .spinner{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--orange);animation:spin 600ms linear infinite;margin:60px auto}
@@ -2218,20 +2207,12 @@ function moveInd(nav, i, { instant = false } = {}) {
   const from = !instant && !hidden && !REDUCE.matches ? navEdges(nav) : null;
   nav._i = i;
   if (!from || (Math.abs(from.l - g.l) < 1 && Math.abs(from.r - (g.l + g.w)) < 1)) { navSet(nav, end); return; }
-  // El borde que va delante llega antes y el de detrás le sigue: la pastilla se estira y se recoge.
-  const toL = g.l, toR = g.l + g.w, right = toL > from.l, d = Math.abs(toL - from.l);
-  const mid = right ? { l: from.l + d * 0.2, r: from.r + d * 0.85 } : { l: from.l - d * 0.85, r: from.r - d * 0.2 };
-  const frames = [
-    { clipPath: navClip(nav, from.l, from.r, from.t, from.b) },
-    { clipPath: navClip(nav, mid.l, mid.r, g.t + 2, g.t + g.h - 2), offset: 0.42 },
-    { clipPath: end },
-  ];
-  const dur = Math.round(Math.min(380, 240 + d * 0.45));
+  // Deslizamiento simple: misma forma de principio a fin, sin estirar ni rebotar.
+  const d = Math.abs(g.l - from.l);
+  const frames = [{ clipPath: navClip(nav, from.l, from.r, from.t, from.b) }, { clipPath: end }];
+  const dur = Math.round(Math.min(340, 260 + d * 0.25));
   navSet(nav, end);
-  layers.forEach((el) => el.animate(frames, { duration: dur, easing: 'cubic-bezier(.32,.72,0,1)' }));
-  // el icono que se activa da un pequeño saludo
-  [navLinks(nav)[i], nav.querySelectorAll('.nav-hi > span')[i]].forEach((el) => el && el.querySelector('svg')
-    .animate([{ transform: 'scale(.86)' }, { transform: 'scale(1.06)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 360, delay: dur * 0.35, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' }));
+  layers.forEach((el) => el.animate(frames, { duration: dur, easing: 'cubic-bezier(.25,1,.5,1)' }));
 }
 /* Tocar: la pestaña se encoge un poco. Arrastrar: la pastilla sigue al dedo y al soltar se va a la pestaña más cercana. */
 function bindNav(nav) {
