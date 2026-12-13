@@ -35,7 +35,7 @@
   --ease:cubic-bezier(0.23,1,0.32,1);--ease-ios:cubic-bezier(.32,.72,0,1);
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
   /* Hueco bajo el menú: por encima de la barra de inicio de iOS para no activar Siri ni el gesto de inicio sin querer */
-  --navb:calc(max(var(--sab), 20px) + 14px);
+  --navb:max(var(--sab), 24px);
   /* Liquid glass */
   --glass:rgba(255,255,255,.58);--glass-strong:rgba(255,255,255,.78);--glass-line:rgba(255,255,255,.75);
   --glass-blur:blur(22px) saturate(180%);
@@ -258,25 +258,22 @@ h1.h{margin:16px 0 0;font-size:30px;line-height:1.05;font-weight:700;letter-spac
 /* Barra inferior */
 .nav{position:absolute;z-index:30;left:0;right:0;bottom:var(--navb);margin:0 auto;width:calc(100% - 32px);max-width:288px;height:62px;
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;padding:7px;border-radius:999px;
-  background:rgba(11,27,51,.74);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
-  box-shadow:0 14px 34px rgba(11,27,51,.32),inset 0 1px 0 rgba(255,255,255,.07);
+  /* el mismo degradado que la cabecera de la clasificación (.hero), opaco */
+  background:radial-gradient(120% 140% at 85% 0%,var(--navy-3) 0%,var(--navy) 50%,var(--navy-2) 100%);
+  box-shadow:0 14px 34px rgba(11,27,51,.3),inset 0 1px 0 rgba(255,255,255,.08);
   -webkit-transform:translateZ(0);transform:translateZ(0)}
 .nav{touch-action:none;-webkit-user-select:none;user-select:none}
-.nav a,.nav-hi>span{height:48px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
-  font-size:0;font-weight:600;position:relative;transition:transform 160ms cubic-bezier(.23,1,.32,1)}
-.nav a{color:rgba(232,239,250,.62);z-index:1;-webkit-touch-callout:none;-webkit-user-drag:none}
-.nav a svg,.nav-hi svg{width:23px;height:23px;stroke-width:1.8}
+.nav a{height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:0;position:relative;z-index:1;
+  color:rgba(214,226,245,.6);-webkit-touch-callout:none;-webkit-user-drag:none;
+  transition:transform 160ms cubic-bezier(.23,1,.32,1),color 220ms ease}
+.nav a[aria-current]{color:#fff}
+.nav a svg{width:23px;height:23px;stroke-width:1.8}
+.nav a>span:not(.dot){display:none}
 .nav .press{transform:scale(.96)}
-/* La pastilla y la copia blanca de los iconos se recortan con la misma forma: al deslizarse,
-   el icono se vuelve blanco justo donde pasa la pastilla. */
-.nav-ind,.nav-hi{position:absolute;inset:0;pointer-events:none;transition:opacity 200ms ease}
-.nav-ind{z-index:0;background:var(--orange)}
-.nav a>span:not(.dot),.nav-hi>span>span:not(.dot){display:none}
-/* el icono gris de la pestaña activa se oculta bajo la pastilla para que no asome detrás del blanco */
-.nav a[aria-current] svg{opacity:0}
-.nav.lift a[aria-current] svg{opacity:1}
-.nav-hi{z-index:2;padding:5px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;color:#fff}
-.nav.lift .nav-ind{background:var(--orange)}
+/* La pastilla es una pieza aparte que solo se mueve con transform: va por la tarjeta gráfica y no se traba aunque la pantalla esté cargando. */
+.nav-ind{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:var(--orange);pointer-events:none;
+  box-shadow:0 4px 12px rgba(227,91,42,.28);will-change:transform;transition:opacity 200ms ease}
+.nav a[aria-current] .dot{background:#fff;color:var(--orange)}
 .nav .dot{position:absolute;top:3px;font-size:10.5px!important;left:calc(50% + 5px);min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:var(--orange);color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--navy)}
 
 /* Login */
@@ -605,15 +602,18 @@ details.adm summary::-webkit-details-marker{display:none}
 .promo.dark{background:rgba(227,91,42,.16);border-color:rgba(247,162,126,.4);color:rgba(255,255,255,.9);text-align:center;max-width:320px}
 .promo.dark b{color:var(--peach)}
 /* ── Movimiento ─────────────────────────────────────────────────────── */
-.screen.push{animation:pushIn 280ms var(--ease) both}
-.screen.pop{animation:popIn 240ms var(--ease) both}
+/* Entrar en una ficha: deslizamiento corto. Volver: más rápido. Cambiar de pestaña (decenas de veces al día):
+   solo un fundido muy breve; el movimiento ya lo cuenta la pastilla del menú. */
+.screen.push{animation:pushIn 240ms var(--ease) both}
+.screen.pop{animation:popIn 180ms var(--ease) both}
 .screen.still{animation:none}
-.screen.tab-r{animation:tabR 260ms var(--ease) both}
-.screen.tab-l{animation:tabL 260ms var(--ease) both}
-@keyframes tabR{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
-@keyframes tabL{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
-@keyframes pushIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
-@keyframes popIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.screen.tab-r,.screen.tab-l{animation:tabIn 140ms ease-out both}
+@keyframes tabIn{from{opacity:0}to{opacity:1}}
+@keyframes pushIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+/* Listas largas: el móvil solo maqueta y pinta lo que está en pantalla */
+.post{content-visibility:auto;contain-intrinsic-size:auto 150px}
+img.av{background:var(--soft)}
 .rise{animation:rise 340ms var(--ease) backwards;animation-delay:calc(var(--i,0) * 24ms)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 /* Pestañas con pastilla que se desliza */
@@ -1930,11 +1930,11 @@ function stagger(root) {
   if (!root) return;
   const scr = root.closest ? root.closest('.screen') || root.querySelector('.screen') : null;
   if (scr && ['push', 'pop', 'tab-r', 'tab-l'].some((c) => scr.classList.contains(c))) return;   // ya entra deslizándose
-  let i = 0;
-  root.querySelectorAll('.search, .zone, .prow, .box, .post, .mrow, .tile, .sec > .label, .empty, .round').forEach((el) => {
-    if (i > 13) return;
-    el.style.setProperty('--i', i++); el.classList.remove('rise'); void el.offsetWidth; el.classList.add('rise');
-  });
+  // Un solo recálculo para todas (antes se forzaba uno por cada fila)
+  const els = [...root.querySelectorAll('.search, .zone, .prow, .box, .post, .mrow, .tile, .sec > .label, .empty, .round')].slice(0, 14);
+  els.forEach((el, i) => { el.style.setProperty('--i', i); el.classList.remove('rise'); });
+  void root.offsetWidth;
+  els.forEach((el) => el.classList.add('rise'));
 }
 
 /* ── Utilidades ─────────────────────────────────────────────────────── */
@@ -2112,8 +2112,7 @@ function nav(active) {
   const cuenta = (k) => (k === 1 ? S.todo : k === 2 ? S.board : 0) || 0;
   const inner = (it, k) => `${it[1]}<span>${it[2]}</span>${cuenta(k) > 0 ? `<span class="dot">${cuenta(k)}</span>` : ''}`;
   return `<nav class="nav" aria-label="Principal" data-i="${i}"><span class="nav-ind" aria-hidden="true"></span>
-    ${NAV_ITEMS.map((it, k) => `<a href="#/${it[0]}" draggable="false" ${k === i ? 'aria-current="page"' : ''}>${inner(it, k)}</a>`).join('')}
-    <div class="nav-hi" aria-hidden="true">${NAV_ITEMS.map((it, k) => `<span>${inner(it, k)}</span>`).join('')}</div></nav>`;
+    ${NAV_ITEMS.map((it, k) => `<a href="#/${it[0]}" draggable="false" ${k === i ? 'aria-current="page"' : ''}>${inner(it, k)}</a>`).join('')}</nav>`;
 }
 const backBtn = (href, label = 'Volver') => `<a class="icon-btn" href="#/${href}" aria-label="${esc(label)}">${I.back}</a>`;
 const spinner = () => `<div class="skel" role="progressbar" aria-label="Cargando" style="display:flex;flex-direction:column;gap:8px;margin-top:16px">${'<div class="sk sk-row"></div>'.repeat(6)}</div>`;
@@ -2169,7 +2168,7 @@ function mountNav(n) {
   const i = Number(n.dataset.i);
   if (cur) {
     n.remove();
-    cur.querySelectorAll(':scope > a').forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    navCurrent(cur, i);
     updateDot();
     moveInd(cur, i);
     return;
@@ -2182,42 +2181,46 @@ function mountNav(n) {
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)');
 const navLinks = (nav) => nav.querySelectorAll(':scope > a');
 function navGeom(nav, i) { const a = navLinks(nav)[i]; return { l: a.offsetLeft, w: a.offsetWidth, t: a.offsetTop, h: a.offsetHeight }; }
-function navClip(nav, l, r, t, b) {
-  const W = nav.clientWidth, H = nav.clientHeight;
-  return `inset(${t.toFixed(1)}px ${(W - r).toFixed(1)}px ${(H - b).toFixed(1)}px ${l.toFixed(1)}px round 999px)`;
+/* La pastilla mide lo mismo que una pestaña y solo se desplaza con translateX (compositor: fluida aunque la pantalla esté pintando). */
+function navX(nav) {   // posición actual de la pastilla, también a mitad de animación
+  const t = getComputedStyle(nav.querySelector('.nav-ind')).transform;
+  if (!t || t === 'none') return 0;
+  const m = t.match(/matrix(3d)?\(([^)]+)\)/); if (!m) return 0;
+  const v = m[2].split(',').map(parseFloat);
+  return m[1] ? v[12] : v[4];
 }
-/* Bordes actuales de la pastilla (también a mitad de animación, para poder interrumpirla sin saltos) */
-function navEdges(nav) {
-  const el = nav.querySelector('.nav-ind');
-  const m = getComputedStyle(el).clipPath.match(/inset\(([^)]*?)(?:\s+round[^)]*)?\)/);
-  if (!m) return null;
-  const v = m[1].trim().split(/\s+/).map(parseFloat);
-  const [t, r, b, l] = v.length === 1 ? [v[0], v[0], v[0], v[0]] : v.length === 2 ? [v[0], v[1], v[0], v[1]] : v.length === 3 ? [v[0], v[1], v[2], v[1]] : v;
-  return { l, r: nav.clientWidth - r, t, b: nav.clientHeight - b };
+function navSize(nav) {
+  const ind = nav.querySelector('.nav-ind'), g = navGeom(nav, 0);
+  ind.style.width = g.w + 'px'; ind.style.height = g.h + 'px'; ind.style.top = g.t + 'px';
+  return g;
 }
-function navSet(nav, clip) {
-  nav.querySelectorAll('.nav-ind, .nav-hi').forEach((el) => { el.getAnimations().forEach((a) => a.cancel()); el.style.clipPath = clip; });
+function navPlace(nav, x, scale = 1) {
+  const ind = nav.querySelector('.nav-ind');
+  ind.getAnimations().forEach((a) => a.cancel());
+  ind.style.transform = `translateX(${x.toFixed(1)}px)` + (scale !== 1 ? ` scale(${scale})` : '');
+}
+function navCurrent(nav, i) {
+  navLinks(nav).forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
 function moveInd(nav, i, { instant = false } = {}) {
-  const layers = nav.querySelectorAll('.nav-ind, .nav-hi');
-  if (i < 0) { layers.forEach((el) => { el.style.opacity = '0'; }); nav._i = i; return; }
-  const g = navGeom(nav, i), end = navClip(nav, g.l, g.l + g.w, g.t, g.t + g.h);
+  const ind = nav.querySelector('.nav-ind');
+  if (i < 0) { ind.style.opacity = '0'; nav._i = i; return; }
+  const g = navSize(nav), to = navGeom(nav, i).l;
   const hidden = nav._i == null || nav._i < 0;
-  layers.forEach((el) => { el.style.opacity = ''; });
-  const from = !instant && !hidden && !REDUCE.matches ? navEdges(nav) : null;
+  ind.style.opacity = '';
+  if (!instant && nav._i === i && ind.getAnimations().length) return;   // ya va hacia allí (se lanzó al tocar)
+  const from = navX(nav);
   nav._i = i;
-  if (!from || (Math.abs(from.l - g.l) < 1 && Math.abs(from.r - (g.l + g.w)) < 1)) { navSet(nav, end); return; }
-  // Deslizamiento simple: misma forma de principio a fin, sin estirar ni rebotar.
-  const d = Math.abs(g.l - from.l);
-  const frames = [{ clipPath: navClip(nav, from.l, from.r, from.t, from.b) }, { clipPath: end }];
-  const dur = Math.round(Math.min(340, 260 + d * 0.25));
-  navSet(nav, end);
-  layers.forEach((el) => el.animate(frames, { duration: dur, easing: 'cubic-bezier(.25,1,.5,1)' }));
+  if (instant || hidden || REDUCE.matches || Math.abs(from - to) < 1) { navPlace(nav, to); return; }
+  const dur = Math.round(Math.min(380, 300 + Math.abs(to - from) * 0.25));
+  navPlace(nav, to);
+  ind.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }],
+    { duration: dur, easing: 'cubic-bezier(.32,.72,0,1)' });
 }
-/* Tocar: la pestaña se encoge un poco. Arrastrar: la pastilla sigue al dedo y al soltar se va a la pestaña más cercana. */
+/* Tocar: la pastilla sale en el mismo instante, antes de que cargue la pantalla. Arrastrar: la pastilla sigue al dedo. */
 function bindNav(nav) {
   let x0 = 0, pid = null, moved = false, pressed = -1;
-  const pressSet = (k, on) => { if (k < 0) return; [navLinks(nav)[k], nav.querySelectorAll('.nav-hi > span')[k]].forEach((el) => el && el.classList.toggle('press', on)); };
+  const pressSet = (k, on) => { if (k >= 0) navLinks(nav)[k].classList.toggle('press', on); };
   const idxAt = (x) => { const g0 = navGeom(nav, 0); return Math.max(0, Math.min(3, Math.floor((x - g0.l) / g0.w))); };
   const localX = (e) => e.clientX - nav.getBoundingClientRect().left - nav.clientLeft;
   nav.addEventListener('pointerdown', (e) => {
@@ -2228,13 +2231,14 @@ function bindNav(nav) {
   nav.addEventListener('pointermove', (e) => {
     if (e.pointerId !== pid) return;
     if (!moved && Math.abs(e.clientX - x0) < 10) return;
-    if (!moved) { moved = true; pressSet(pressed, false); nav.setPointerCapture(pid); nav.classList.add('lift'); nav.querySelectorAll('.nav-ind, .nav-hi').forEach((el) => { el.style.opacity = ''; }); }
+    if (!moved) { moved = true; pressSet(pressed, false); nav.setPointerCapture(pid); nav.classList.add('lift'); nav.querySelector('.nav-ind').style.opacity = ''; }
     const g0 = navGeom(nav, 0), g3 = navGeom(nav, 3), w = g0.w;
     let L = localX(e) - w / 2;
     if (L < g0.l) L = g0.l - Math.sqrt(g0.l - L) * 2.5;        // resistencia en los extremos
     if (L > g3.l) L = g3.l + Math.sqrt(L - g3.l) * 2.5;
-    navSet(nav, navClip(nav, L - 3, L + w + 3, g0.t - 3, g0.t + g0.h + 3));   // «levantada»: un poco más grande
-    nav._i = 0;
+    navPlace(nav, L, 1.05);
+    navCurrent(nav, idxAt(L + w / 2));
+    nav._i = -2;   // posición libre
   });
   const end = (e) => {
     if (e.pointerId !== pid) return;
@@ -2242,14 +2246,25 @@ function bindNav(nav) {
     if (!moved) return;
     nav.classList.remove('lift');
     nav._dragged = true; setTimeout(() => { nav._dragged = false; }, 80);
-    const ed = navEdges(nav), k = idxAt((ed.l + ed.r) / 2);
+    const w = navGeom(nav, 0).w, k = idxAt(navX(nav) + w / 2);
     const href = navLinks(nav)[k].getAttribute('href');
-    if (e.type === 'pointercancel' || href === location.hash || (href === '#/' && (location.hash === '' || location.hash === '#/'))) moveInd(nav, k);
-    else location.hash = href;
+    navCurrent(nav, k); moveInd(nav, k);
+    if (!(e.type === 'pointercancel' || href === location.hash || (href === '#/' && (location.hash === '' || location.hash === '#/')))) go(href);
   };
+  // El cambio de pantalla espera a que la pastilla haya arrancado (dos fotogramas), así nunca se ve el tirón.
+  const go = (href) => requestAnimationFrame(() => requestAnimationFrame(() => { location.hash = href; }));
   nav.addEventListener('pointerup', end); nav.addEventListener('pointercancel', end);
   nav.addEventListener('dragstart', (e) => e.preventDefault());
-  nav.addEventListener('click', (e) => { if (nav._dragged) { e.preventDefault(); e.stopPropagation(); } }, true);
+  nav.addEventListener('click', (e) => {
+    if (nav._dragged) { e.preventDefault(); e.stopPropagation(); return; }
+    const a = e.target.closest('a'); if (!a) return;
+    const k = [...navLinks(nav)].indexOf(a), href = a.getAttribute('href');
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    navCurrent(nav, k); moveInd(nav, k);
+    const same = href === location.hash || (href === '#/' && (location.hash === '' || location.hash === '#/'));
+    if (!same) go(href); else location.hash = href;
+  }, true);
 }
 window.addEventListener('resize', () => { const n = $navslot.querySelector('.nav'); if (n && n._i >= 0) moveInd(n, n._i, { instant: true }); });
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.langsw button'); if (b && b.dataset.lang !== LANG) setLang(b.dataset.lang); });
@@ -4370,6 +4385,8 @@ cacheLoad();
 // URLs sin hash para Meta / validadores externos
 if (location.pathname === '/privacy' || location.pathname === '/privacidad') { history.replaceState(null, '', '/#/privacidad'); }
 window.addEventListener('hashchange', route);
+// En iPhone, :active (el pequeño hundido al tocar) solo funciona si hay algún touchstart registrado
+document.addEventListener('touchstart', () => {}, { passive: true });
 // tocar la pestaña en la que ya estás la recarga
 document.addEventListener('click', (e) => { const l = e.target.closest('a[href^="#/"]'); if (l && l.getAttribute('href') === location.hash) { e.preventDefault(); route(); } });
 route();
