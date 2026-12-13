@@ -1909,7 +1909,7 @@ function warm(key, path) {
 }
 /* Al tocar un jugador, la ficha empieza a cargarse ya (antes de soltar el dedo) */
 document.addEventListener('pointerdown', (e) => {
-  const a = e.target.closest && e.target.closest('a[href^="#/jugador/"]');
+  const a = e.target.closest && e.target.closest('a[href^="#/jugador/"], a[href^="#/retar/"]');
   const id = a && a.getAttribute('href').split('/')[2];
   if (id) warm('player:' + id, 'player/' + id);
 }, { passive: true, capture: true });
@@ -2958,6 +2958,11 @@ async function screenRanking() {
     document.getElementById('pill').textContent = seasonPill(d.season);
     document.getElementById('seasonsub').innerHTML = seasonSub(d.season);
     paint(!o.refresh);
+    // Precarga en segundo plano las fichas de los rivales sugeridos: «Retar» abre al instante
+    if (d.suggest && d.suggest.length) {
+      const run = () => d.suggest.slice(0, 3).forEach((r) => warm('player:' + r.id, 'player/' + r.id));
+      if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 2500 }); else setTimeout(run, 1200);
+    }
   }, { skeleton: () => { body.innerHTML = spinner(); } });
 }
 
@@ -3110,9 +3115,20 @@ function bindInjury(p) {
 
 /* ── Retar ─────────────────────────────────────────────────────────── */
 async function screenChallenge(id) {
-  render(`<main class="screen">${spinner()}</main>${nav('ranking')}`);
+  // Si la ficha del rival ya está guardada (se precarga al tocar), el formulario sale al instante
+  // y se comprueba por detrás que no haya ya un reto abierto.
+  const key = 'player:' + id, here = location.hash, hit = C.get(key);
   let d;
-  try { d = await api('GET', 'player/' + id); } catch (e) { return errorScreen(e); }
+  if (hit) {
+    d = hit.d;
+    if (Date.now() - hit.at > 5000) fetchKey(key, 'player/' + id).then((n) => {
+      if (location.hash === here && n.vs && n.vs.openChallenge) { toast('Ya tenéis un reto abierto.'); go('retos'); }
+    }).catch(() => {});
+  } else {
+    render(`<main class="screen">${spinner()}</main>${nav('ranking')}`);
+    try { d = await fetchKey(key, 'player/' + id); } catch (e) { return errorScreen(e); }
+    if (location.hash !== here) return;
+  }
   const p = d.player, v = d.vs;
   if (!v) return go('perfil');
   if (v.openChallenge) { toast('Ya tenéis un reto abierto.'); return go('retos'); }
