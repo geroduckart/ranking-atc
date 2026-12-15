@@ -256,6 +256,7 @@ insert into closed_days (day, reason) values
   ('2026-12-31', 'Nochevieja'),
   ('2027-01-01', 'Año Nuevo')
 on conflict (day) do nothing;
+alter table closed_days enable row level security;   -- solo la app (servidor) la lee
 
 -- El trigger lo impide también en la base de datos, aunque alguien salte la app.
 -- Los retos ya existentes en esos días no se tocan: solo se bloquea crearlos, aceptarlos o moverlos ahí.
