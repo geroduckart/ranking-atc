@@ -141,8 +141,9 @@ const checkNum = (id) => { if (!/^\d{1,12}$/.test(id)) fail('No encontrado.', 40
 let _season = null, _seasonAt = 0;
 async function season(sql = db()) {
   const shared = sql === db();
-  if (shared && _season && Date.now() - _seasonAt < 15000) return _season;
+  if (shared && _season && Date.now() - _seasonAt < 15000) { await loadClosed(); return _season; }
   const [s] = await sql`select * from season where id = 1`;
+  await loadClosed();
   if (shared) { _season = s; _seasonAt = Date.now(); }
   return s;
 }
@@ -257,10 +258,25 @@ on('GET', 'slots', async ({ req }) => {
   return { full: rows.map((r) => r.at), courts: COURTS };
 });
 
+/* ── Días cerrados del club: ni retos, ni aceptar, ni cambiar a esos días. La lista vive en la tabla closed_days
+   (con un trigger que lo impide también en la base de datos); si la tabla aún no existe, se usa esta lista. ── */
+const CLOSED_FALLBACK = ['2026-12-23', '2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01'];
+let _closed = CLOSED_FALLBACK, _closedAt = 0;
+async function loadClosed() {
+  if (Date.now() - _closedAt < 60000) return _closed;
+  try { _closed = (await db()`select day::text as day from closed_days order by day`).map((r) => r.day); }
+  catch { _closed = CLOSED_FALLBACK; }
+  _closedAt = Date.now();
+  return _closed;
+}
+const isClosed = (d) => _closed.includes(String(d || '').slice(0, 10));
+const closedMsg = (d, tail = 'Elige otro día.') => `El ${fmtDay(String(d).slice(0, 10)).toLowerCase()} el club está cerrado. ${tail}`;
+
 function checkWhen(date, time, S, { allowToday = true } = {}) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date || ''))) fail('Elige el día.');
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(time || ''))) fail('Elige la hora.');
   if (!String(time).endsWith(':00')) fail('Las pistas se reservan en horas en punto. Elige una hora sin medias.');
+  if (isClosed(date)) fail(closedMsg(date));
   if (!clubHours(date).includes(time)) fail('A esa hora el club está cerrado. Elige una hora dentro del horario.');
   const now = madridNow();
   const at = `${date} ${time}`;
@@ -391,7 +407,8 @@ function seasonView(S) {
   const day = Math.round((new Date(today) - new Date(S.starts_on)) / 864e5) + 1;
   return { name: S.name, starts_on: S.starts_on, ends_on: S.ends_on, masters_end: S.masters_end, phase: S.phase, min_matches: S.min_matches,
     day: Math.max(0, Math.min(day, total)), total, started: today >= S.starts_on, regularOver: today > S.ends_on,
-    opensOn: addDays(String(S.starts_on), -OPEN_DAYS_BEFORE), challengesOpen: today >= addDays(String(S.starts_on), -OPEN_DAYS_BEFORE) };
+    opensOn: addDays(String(S.starts_on), -OPEN_DAYS_BEFORE), challengesOpen: today >= addDays(String(S.starts_on), -OPEN_DAYS_BEFORE),
+    closed: _closed.filter((d) => d >= today) };
 }
 
 on('POST', 'me', async ({ req, body }) => {
@@ -856,6 +873,7 @@ async function respond(sql, id, me, action, body, out) {
     const P = await playersById(tx, [c.challenger, c.challenged]);
     const other = P[c.challenger === me.id ? c.challenged : c.challenger];
     if (action === 'accept') {
+      if (isClosed(c.play_at)) fail(closedMsg(c.play_at, 'Proponle otra fecha con «Otra hora».'));
       // los primeros PROMO_MATCHES retos aceptados (y no cancelados) llevan pista y bolas gratis
       await tx`select pg_advisory_xact_lock(hashtext('promo'))`;
       await tx`select pg_advisory_xact_lock(hashtext(${'slot ' + c.play_at.slice(0, 16)}))`;
@@ -875,6 +893,8 @@ async function respond(sql, id, me, action, body, out) {
           foot: 'Después del partido, uno de los dos pone el resultado en la app y el otro lo confirma.',
         }));
       }
+      // la disponibilidad de los dos para ese día queda ocupada
+      out.unshift(() => markAvailTaken([c.challenger, c.challenged], c.play_at.slice(0, 10)));
       result = { status: 'accepted', promo };
     } else if (action === 'counter') {
       if (c.counters >= COUNTER_LIMIT) fail('Ya habéis cambiado la hora 3 veces. Habladlo directamente y que uno cree un reto nuevo.');
@@ -1468,6 +1488,101 @@ on('GET', 'agenda', async ({ req, url }) => {
       pred: P ? { ...(P[Number(r.id)] || { n1: 0, n2: 0, mine: null }), open: r.status === 'accepted' && !r.mstatus && minsTo(r.play_at) > 0 } : null,
     })),
   };
+});
+
+/* ════════════════════════════════════════════════════════════════════
+   Disponible para jugar: cada jugador publica qué días y franjas puede jugar.
+   Caduca sola al pasar la hora final; al aceptar un reto, la de ese día queda ocupada.
+   ════════════════════════════════════════════════════════════════════ */
+const AVAIL_DAYS = 10, AVAIL_MAX = 10;
+const AVAIL_WHO = ['me', 'other'];   // quién reserva pista / trae bolas: yo · el rival (vacío = sin decidir)
+let _availOk = null;                 // ¿existe ya la tabla? (hasta que se ejecute la migración, la sección no sale)
+async function availReady() {
+  if (_availOk === true) return true;
+  try { await db()`select 1 from availability limit 1`; _availOk = true; } catch { _availOk = false; }
+  return _availOk;
+}
+async function markAvailTaken(ids, day) {
+  if (!(await availReady())) return;
+  await db()`update availability set taken = true, updated_at = now() where player in ${db()(ids)} and day = ${day} and not taken`;
+}
+const hhmm = (t) => String(t).slice(0, 5);
+function checkAvail(b, S) {
+  const from = String(b.from || ''), to = String(b.to || '');
+  if (!/^([01]\d|2[0-3]):00$/.test(from) || !/^([01]\d|2[0-3]):00$/.test(to)) fail('Elige la franja horaria (desde y hasta).');
+  if (to <= from) fail('La hora final tiene que ser después de la inicial.');
+  if (from < '08:00' || to > '23:00') fail('Elige una franja entre las 8:00 y las 23:00.');
+  const who = (v) => (AVAIL_WHO.includes(v) ? v : null);
+  const note = String(b.note || '').replace(/\s+/g, ' ').trim().slice(0, 120) || null;
+  return { from, to, court: who(b.court), balls: who(b.balls), note };
+}
+function checkAvailDay(day, to, S, from) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day || ''))) fail('Elige el día.');
+  const now = madridNow(), t = now.slice(0, 10);
+  if (isClosed(day)) fail(closedMsg(day));
+  if (day < t || `${day} ${to}` <= now) fail('Ese día u hora ya ha pasado.');
+  if (day > addDays(t, AVAIL_DAYS - 1)) fail(`Elige un día dentro de los próximos ${AVAIL_DAYS} días.`);
+  if (S && day > String(S.ends_on)) fail(`La fase regular termina el ${fmtDay(S.ends_on)}.`);
+  if (from && !clubHours(day).some((h) => h >= from && h < to)) fail(`El ${fmtDay(day).toLowerCase()} esa franja no coincide con el horario del club (L-V 9-14 y 16-22 · S 9-14 y 17-21 · D 9-14).`);
+}
+const availView = (r, me) => ({
+  id: Number(r.id), day: r.day, from: hhmm(r.from_t), to: hhmm(r.to_t), court: r.court, balls: r.balls, note: r.note, taken: r.taken,
+  mine: r.player === me.id, player: { id: r.player, full_name: r.full_name, photo_v: r.photo_v, level: Number(r.level), injured_until: r.injured_until },
+});
+on('GET', 'avail', async ({ req }) => {
+  const me = await auth(req);
+  await season();
+  if (!(await availReady())) return { ready: false, items: [], closed: _closed };
+  const now = madridNow();
+  const rows = await db()`select a.*, a.day::text as day, a.from_t::text as from_t, a.to_t::text as to_t,
+      p.full_name, p.photo_v, p.level, p.injured_until::text as injured_until
+    from availability a join players p on p.id = a.player and p.active
+    where (a.day + a.to_t) > ${now}::timestamp and (not a.taken or a.player = ${me.id})
+    order by a.day, a.from_t, a.id limit 200`;
+  return { ready: true, items: rows.map((r) => availView(r, me)), closed: _closed.filter((d) => d >= now.slice(0, 10)) };
+});
+on('POST', 'avail', async ({ req, body }) => {
+  const me = await auth(req);
+  const S = await season();
+  if (!(await availReady())) fail('Esta sección aún no está activada.', 503);
+  if (S.phase !== 'regular') fail('La disponibilidad solo se usa en la fase regular.');
+  const v = checkAvail(body, S);
+  const days = [...new Set((Array.isArray(body.days) ? body.days : []).map(String))].sort();
+  if (!days.length) fail('Elige al menos un día.');
+  days.forEach((d) => checkAvailDay(d, v.to, S, v.from));
+  const sql = db();
+  const [{ n }] = await sql`select count(*)::int as n from availability where player = ${me.id} and (day + to_t) > ${madridNow()}::timestamp`;
+  if (n + days.length > AVAIL_MAX) fail(`Puedes tener como mucho ${AVAIL_MAX} disponibilidades publicadas a la vez.`);
+  for (const d of days) {
+    await sql`insert into availability (player, day, from_t, to_t, court, balls, note) values (${me.id}, ${d}, ${v.from}, ${v.to}, ${v.court}, ${v.balls}, ${v.note})
+      on conflict (player, day) do update set from_t = excluded.from_t, to_t = excluded.to_t, court = excluded.court, balls = excluded.balls,
+        note = excluded.note, taken = false, updated_at = now()`;
+  }
+  return { ok: true, n: days.length };
+});
+on('POST', 'avail/:id', async ({ req, params, body }) => {
+  const me = await auth(req);
+  const S = await season();
+  if (!(await availReady())) fail('Esta sección aún no está activada.', 503);
+  const id = checkNum(params[0]), sql = db();
+  const [a] = await sql`select id, player, day::text as day from availability where id = ${id}`;
+  if (!a) fail('Esa disponibilidad ya no existe.', 404);
+  if (body.action === 'delete') {
+    if (a.player !== me.id && !me.is_admin) fail('Solo puedes borrar tu propia disponibilidad.', 403);
+    await sql`delete from availability where id = ${id}`;
+    return { ok: true };
+  }
+  if (a.player !== me.id) fail('Solo puedes editar tu propia disponibilidad.', 403);
+  const v = checkAvail(body, S);
+  const day = String(body.day || a.day);
+  checkAvailDay(day, v.to, S, v.from);
+  if (day !== a.day) {
+    const [dup] = await sql`select id from availability where player = ${me.id} and day = ${day} and id <> ${id}`;
+    if (dup) fail('Ya tienes una disponibilidad publicada ese día. Edita esa.');
+  }
+  await sql`update availability set day = ${day}, from_t = ${v.from}, to_t = ${v.to}, court = ${v.court}, balls = ${v.balls}, note = ${v.note},
+    taken = false, updated_at = now() where id = ${id}`;
+  return { ok: true };
 });
 
 on('GET', 'feed', async ({ req, url }) => {

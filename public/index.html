@@ -104,6 +104,50 @@ textarea.input{height:auto;padding:12px 14px;resize:none;font-size:15px;line-hei
 .chips.reasons .chip{min-width:0;padding:0 6px;font-size:13px;white-space:nowrap;justify-content:center}
 .chip.full{opacity:.45;cursor:not-allowed;flex-direction:column;line-height:1.1}
 .chip.full small{font-size:10px;font-weight:700;color:var(--bad)}
+/* Días cerrados del club */
+.closed-day{display:flex;align-items:center;gap:8px;margin-top:8px;padding:12px 14px;border-radius:16px;border:1px dashed var(--card-line);color:var(--muted);font-size:14px;font-weight:600}
+.closed-day svg{flex:none;color:var(--muted)}
+.closed-tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-left:8px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.02em;vertical-align:middle}
+.closed-note{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--soft);color:var(--navy);font-size:13.5px;font-weight:600;display:flex;gap:8px;align-items:center}
+/* Disponible para jugar */
+.av-strip{margin-top:12px;padding:14px 14px 6px;border-radius:22px;background:var(--card);border:1px solid var(--card-line);box-shadow:var(--card-shadow)}
+.av-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.av-h b{display:block;font-size:15.5px}
+.av-h span{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.av-pub{flex:none;display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 12px 0 9px;border-radius:999px;background:var(--soft);color:var(--navy);font-size:13.5px;font-weight:700}
+.av-pub svg{width:16px;height:16px}
+.av-mini{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.av-mini:first-of-type{margin-top:10px}
+.av-mini .av{width:36px;height:36px;font-size:13px}
+.av-mini-t{flex:1;min-width:0;color:var(--ink)}
+.av-mini-t b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av-mini-t small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.av-go{flex:none;display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:999px;background:var(--orange);color:#fff;font-size:13.5px;font-weight:700;box-shadow:0 4px 12px rgba(227,91,42,.22);transition:transform 160ms var(--ease)}
+.av-go:active{transform:scale(.96)}
+.av-more{display:block;text-align:center;padding:10px 0 8px;border-top:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--navy)}
+.av-empty{margin:10px 0 8px;font-size:13.5px;color:var(--muted)}
+.av-card{margin-top:10px;padding:14px}
+.av-top{display:flex;align-items:center;gap:10px}
+.av-who{display:flex;align-items:center;gap:10px;min-width:0;flex:1;color:var(--ink)}
+.av-who b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av-who small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.av-time{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:999px;background:var(--soft);color:var(--navy);font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.av-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.av-tag{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--ink)}
+.av-tag svg{width:14px;height:14px;color:var(--muted)}
+.av-note{margin:10px 0 0;font-size:14px;color:var(--ink);line-height:1.4}
+.av-act{display:flex;gap:8px;margin-top:12px}
+.av-act .btn{flex:1}
+.av-card.taken{opacity:.6}
+.av-filters{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin-top:14px;scrollbar-width:none}
+.av-filters::-webkit-scrollbar{display:none}
+.av-f{flex:none;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--card-line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600;transition:transform 160ms var(--ease)}
+.av-f:active{transform:scale(.96)}
+.av-f[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.av-range{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.av-range select{width:100%;height:48px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:#fff;font:inherit;font-size:16px;color:var(--ink)}
+.av-range label{font-size:13px;font-weight:600;color:var(--muted);display:grid;gap:6px}
+.sheet .chips{margin:0 -2px}
 .when-note{display:block;padding:12px 2px;font-size:14px;color:var(--muted)}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-width:64px;height:48px;padding:0 14px;border-radius:16px;border:1px solid var(--card-line);background:var(--card);box-shadow:var(--card-shadow);color:var(--ink);font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
@@ -695,6 +739,84 @@ const S = { token: null, me: null, season: null, todo: 0, cache: {}, signup: nul
 /* ── Idioma: español o inglés. La app está escrita en español y se traduce al pintar. ── */
 /*I18N-START*/
 const EN = {/*DICT*/
+  "Nv #": "Lv $1",
+  "La fase regular termina el *.": "The regular phase ends on $1.",
+  "Disponible para jugar": "Available to play",
+  "1 jugador busca partido": "1 player looking for a match",
+  "# jugadores buscan partido": "$1 players looking for a match",
+  "Di cuándo puedes y que te reten": "Say when you can play and get challenged",
+  "Añadir": "Add",
+  "Todavía nadie ha publicado cuándo puede jugar.": "Nobody has posted when they can play yet.",
+  "Ver todas (#)": "See all ($1)",
+  "Ver la mía y todas": "See mine and everyone's",
+  "Ver todas": "See all",
+  "Disponibles": "Available",
+  "Publicar disponibilidad": "Post availability",
+  "Esta sección se activará en breve.": "This section will be switched on soon.",
+  "Publica cuándo puedes jugar y reta directamente a quien coincida contigo. Caduca sola al pasar la hora.": "Post when you can play and challenge anyone whose time matches yours. It expires on its own once the time has passed.",
+  "Tu disponibilidad": "Your availability",
+  "Añadir otro día": "Add another day",
+  "Publicar cuándo puedo jugar": "Post when I can play",
+  "Buscan partido": "Looking for a match",
+  "Filtrar": "Filter",
+  "Todos los días": "All days",
+  "Nivel parecido al mío": "Similar level to mine",
+  "Nadie con ese filtro.": "Nobody matches that filter.",
+  "Editar": "Edit",
+  "Ocupada: ya tienes partido ese día.": "Taken: you already have a match that day.",
+  "Pista: la reservo yo": "Court: I'll book it",
+  "Pista: la reserva *": "Court: $1 books it",
+  "Pista: la reserva el rival": "Court: the opponent books it",
+  "Pista: la reservas tú": "Court: you book it",
+  "Bolas: las llevo yo": "Balls: I'll bring them",
+  "Bolas: las lleva *": "Balls: $1 brings them",
+  "Bolas: las lleva el rival": "Balls: the opponent brings them",
+  "Bolas: las llevas tú": "Balls: you bring them",
+  "¿Borrar tu disponibilidad?": "Delete your availability?",
+  "¿Borrar esta disponibilidad?": "Delete this availability?",
+  "Borrada.": "Deleted.",
+  "Editar disponibilidad": "Edit availability",
+  "¿Cuándo puedes jugar?": "When can you play?",
+  "Días (puedes elegir varios)": "Days (you can pick several)",
+  "Publicado": "Posted",
+  "Ya la tienes publicada": "You've already posted this day",
+  "Franja horaria": "Time window",
+  "Desde": "From",
+  "Hasta": "Until",
+  "Pista": "Court",
+  "Bolas": "Balls",
+  "Sin decidir": "Undecided",
+  "La reservo yo": "I'll book it",
+  "El rival": "Opponent",
+  "Las llevo yo": "I'll bring them",
+  "Nota (opcional)": "Note (optional)",
+  "Ej.: me valen 2 sets o partido largo": "E.g. happy with 2 sets or a long match",
+  "Tu nivel (#) sale solo. Desaparece al pasar la hora final o cuando aceptes un partido ese día.": "Your level ($1) is shown automatically. It disappears once the end time passes or when you accept a match that day.",
+  "Elige al menos un día.": "Choose at least one day.",
+  "La hora final tiene que ser después de la inicial.": "The end time must be after the start time.",
+  "Guardada.": "Saved.",
+  "Publicada. Ya te pueden retar.": "Posted. Players can now challenge you.",
+  "Cerrado": "Closed",
+  "El club está cerrado": "The club is closed",
+  "El club está cerrado. No se juega.": "The club is closed. No matches.",
+  "Ese día el club está cerrado: propón otra hora.": "The club is closed that day: propose another time.",
+  "Ese día el club está cerrado: tu rival tendrá que proponer otra hora.": "The club is closed that day: your opponent will need to propose another time.",
+  "El día que propone el club está cerrado: elige otro.": "The club is closed on the proposed day: choose another.",
+  "Ese día el club está cerrado. Elige otro.": "The club is closed that day. Choose another.",
+  "El * el club está cerrado. Elige otro día.": "The club is closed on $1. Choose another day.",
+  "El * el club está cerrado. Proponle otra fecha con «Otra hora».": "The club is closed on $1. Propose another date with “Another time”.",
+  "Elige la franja horaria (desde y hasta).": "Choose the time window (from and until).",
+  "Elige una franja entre las 8:00 y las 23:00.": "Choose a window between 8:00 and 23:00.",
+  "Ese día u hora ya ha pasado.": "That day or time has already passed.",
+  "Elige un día dentro de los próximos # días.": "Choose a day within the next $1 days.",
+  "El * esa franja no coincide con el horario del club (L-V 9-14 y 16-22 · S 9-14 y 17-21 · D 9-14).": "On $1 that window doesn't match the club's opening hours (Mon–Fri 9–14 and 16–22 · Sat 9–14 and 17–21 · Sun 9–14).",
+  "Puedes tener como mucho # disponibilidades publicadas a la vez.": "You can have at most $1 availability posts at once.",
+  "Solo puedes borrar tu propia disponibilidad.": "You can only delete your own availability.",
+  "Solo puedes editar tu propia disponibilidad.": "You can only edit your own availability.",
+  "Esa disponibilidad ya no existe.": "That availability no longer exists.",
+  "Ya tienes una disponibilidad publicada ese día. Edita esa.": "You've already posted availability for that day. Edit that one.",
+  "Esta sección aún no está activada.": "This section isn't switched on yet.",
+  "La disponibilidad solo se usa en la fase regular.": "Availability is only used in the regular phase.",
   "* · *": "$1 · $2",
   "Tú": "You",
   "provisional": "provisional",
@@ -2051,6 +2173,9 @@ const I = {
   bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
   back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
   close:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  plus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  lock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  clock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   trophy:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/></svg>',
   ball:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3 2.4 3 10.4 0 12.8M18.4 5.6c-3 2.4-3 10.4 0 12.8"/></svg>',
   court:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 12h18M7 4v16M17 4v16M7 8h10M7 16h10"/></svg>',
@@ -2605,6 +2730,10 @@ function clubHours(d) {
   return wd === 0 ? r(9, 14) : wd === 6 ? [...r(9, 14), ...r(17, 21)] : [...r(9, 14), ...r(16, 22)];
 }
 let FULL = new Set();   // horas con las 4 pistas ocupadas por partidos aceptados
+/* Días cerrados del club (llegan del servidor con la temporada): no se puede jugar ni quedar */
+const isClosedDay = (d) => ((S.season && S.season.closed) || []).includes(String(d || '').slice(0, 10));
+const dayChip = (d) => { const dt = new Date(d + 'T12:00:00Z');
+  return { top: d === today() ? 'Hoy' : d === addDays(today(), 1) ? 'Mañana' : DAYS_S[dt.getUTCDay()], bottom: `${dt.getUTCDate()} ${MONTHS[dt.getUTCMonth()].slice(0, 3)}` }; };
 const hourChips = (d) => {
   const now = madridNow();
   const hs = clubHours(d).filter((h) => `${d} ${h}` > now);
@@ -2625,7 +2754,9 @@ function whenPicker(id) {
   }
   return `<div id="${id}">
     <div class="label" style="margin:18px 0 8px 2px">Día</div>
-    <div class="chips" data-k="date">${days.map((x) => `<button type="button" class="chip" data-v="${x.d}" aria-pressed="false">${x.top}<small>${x.bottom}</small></button>`).join('')}</div>
+    <div class="chips" data-k="date">${days.map((x) => isClosedDay(x.d)
+      ? `<button type="button" class="chip full" disabled aria-disabled="true" title="El club está cerrado">${x.top}<small>Cerrado</small></button>`
+      : `<button type="button" class="chip" data-v="${x.d}" aria-pressed="false">${x.top}<small>${x.bottom}</small></button>`).join('')}</div>
     <div class="label" style="margin:14px 0 8px 2px">Hora</div>
     <div class="chips" data-k="time"><span class="when-note">Elige primero el día.</span></div>
   </div>`;
@@ -2656,6 +2787,7 @@ function bindWhen(root) {
   });
   return () => {
     if (!val.date) throw new Error('Elige el día.');
+    if (isClosedDay(val.date)) throw new Error('Ese día el club está cerrado. Elige otro.');
     if (!val.time) throw new Error('Elige la hora.');
     if (`${val.date} ${val.time}` <= madridNow()) throw new Error('Esa hora ya ha pasado.');
     return val;
@@ -3135,7 +3267,7 @@ function bindInjury(p) {
 }
 
 /* ── Retar ─────────────────────────────────────────────────────────── */
-async function screenChallenge(id) {
+async function screenChallenge(id, q) {
   // Si la ficha del rival ya está guardada (se precarga al tocar), el formulario sale al instante
   // y se comprueba por detrás que no haya ya un reto abierto.
   const key = 'player:' + id, here = location.hash, hit = C.get(key);
@@ -3177,7 +3309,8 @@ async function screenChallenge(id) {
     <div class="err hidden" id="e" style="margin-top:10px"></div>
     <button class="btn block" id="send" style="margin-top:16px">Enviar reto</button>
   </main>${nav('ranking')}`);
-  const get = bindWhen(document.getElementById('w'));
+  const wEl = document.getElementById('w');
+  const get = bindWhen(wEl);
   let duty = null;
   const dEl = document.getElementById('duty'), dRes = document.getElementById('duty-res');
   dEl.addEventListener('click', (e) => {
@@ -3187,6 +3320,15 @@ async function screenChallenge(id) {
     dRes.innerHTML = duty === 'balls' ? `${I.court}<span>${esc(first(p.full_name))} <b>reserva la pista</b></span>` : `${I.ball}<span>${esc(first(p.full_name))} <b>lleva las bolas</b></span>`;
     dRes.classList.remove('in'); void dRes.offsetWidth; dRes.classList.add('in');
   });
+  // Viene de «Disponible para jugar»: día, hora y quién pone qué ya elegidos
+  if (q && q.get('d')) {
+    const dc = wEl.querySelector(`[data-k="date"] [data-v="${q.get('d')}"]`);
+    if (dc) {
+      dc.click(); dc.scrollIntoView({ block: 'nearest', inline: 'center' });
+      const tc = wEl.querySelector(`[data-k="time"] [data-v="${q.get('h')}"]`); if (tc) tc.click();
+    }
+    const pc = q.get('p') && dEl.querySelector(`button[data-v="${q.get('p')}"]`); if (pc) pc.click();
+  }
   const btn = document.getElementById('send');
   btn.addEventListener('click', () => busy(btn, async () => {
     try {
@@ -3275,11 +3417,11 @@ function paintRetos(d, o) {
   const past = CH.filter((c) => !['pending', 'accepted'].includes(c.status));
   const M = d.masters;
   const card = (c, inner) => `<div class="box"><div class="row-between"><a href="#/jugador/${c.rival.id}" style="display:flex;gap:10px;align-items:center;color:var(--ink);min-width:0">${avatar({ id: c.rival.id, full_name: c.rival.name, photo_v: c.rival.photo_v })}
-      <span style="min-width:0"><b style="display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.rival.name)}</b><span class="when">${cap(fmtWhen(c.play_at))}</span></span></a>${chatHTML(c)}</div>${pillsHTML(c)}${chatPrev(c)}${inner}</div>`;
+      <span style="min-width:0"><b style="display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.rival.name)}</b><span class="when">${cap(fmtWhen(c.play_at))}</span></span></a>${chatHTML(c)}</div>${pillsHTML(c)}${chatPrev(c)}${c.status === 'pending' && isClosedDay(c.play_at) ? `<p class="closed-note">${I.lock}<span>${c.myTurn ? 'Ese día el club está cerrado: propón otra hora.' : 'Ese día el club está cerrado: tu rival tendrá que proponer otra hora.'}</span></p>` : ''}${inner}</div>`;
   let html = '';
   const sec = (title, items) => items ? `<div class="sec"><span class="label">${title}</span>${items}</div>` : '';
   html += sec('Te toca responder', respond.map((c) => card(c, `${c.rival.flaky ? `<p class="flaky-note"><span aria-hidden="true">⚠️ </span>${esc(T(`${first(c.rival.name)} ha cancelado ${c.rival.cancels} partidos esta temporada.`))}</p>` : ''}
-    <div class="btns"><button class="btn sm" data-act="accept" data-id="${c.id}">Acepto</button><a class="btn sm ghost" href="#/reto/${c.id}">Otra hora</a><button class="btn sm ghost" data-act="reject" data-id="${c.id}" data-ch="${c.iAmChallenger ? 1 : 0}">No puedo</button></div>`)).join(''));
+    <div class="btns">${isClosedDay(c.play_at) ? `<a class="btn sm" href="#/reto/${c.id}">Otra hora</a>` : `<button class="btn sm" data-act="accept" data-id="${c.id}">Acepto</button><a class="btn sm ghost" href="#/reto/${c.id}">Otra hora</a>`}<button class="btn sm ghost" data-act="reject" data-id="${c.id}" data-ch="${c.iAmChallenger ? 1 : 0}">No puedo</button></div>`)).join(''));
   html += sec('Resultados por confirmar', [
     ...confirm.map((c) => card(c, resultBox(c.match, c.rival.name))),
     ...M.filter((n) => n.match && n.match.status === 'pending' && !n.match.iReported).map((n) => masterCard(n, resultBox(n.match, n.rival.name))),
@@ -3518,6 +3660,156 @@ async function screenChat(id) {
   });
 }
 
+/* ── Disponible para jugar ───────────────────────────────────────────
+   Cada jugador publica qué días y franjas puede jugar; los demás le retan directamente. */
+let AVAIL = null, avDay = 'all', avNear = false;
+const AV_DAYS = 10;
+const avHours = (a) => clubHours(a.day).filter((h) => h >= a.from && h < a.to && `${a.day} ${h}` > madridNow());
+function avRetar(a) {
+  const h = avHours(a)[0];
+  if (!h || isClosedDay(a.day)) return '';
+  // Si el autor reserva pista, tú llevas bolas (y al revés)
+  const duty = a.court === 'me' || a.balls === 'other' ? 'balls' : a.balls === 'me' || a.court === 'other' ? 'court' : '';
+  return `#/retar/${a.player.id}?d=${a.day}&h=${encodeURIComponent(h)}${duty ? '&p=' + duty : ''}`;
+}
+const avDayText = (d) => { const x = dayChip(d); return `${x.top} ${x.bottom}`; };
+const avRange = (a) => `${a.from} – ${a.to}`;
+function avTags(a) {
+  const n = esc(first(a.player.full_name));
+  const who = (v, mine, theirs) => (v === 'me' ? (a.mine ? mine[0] : `${theirs[0]} ${n}`) : (a.mine ? mine[1] : theirs[1]));
+  const out = [];
+  if (a.court) out.push(`<span class="av-tag">${I.court}${a.court === 'me' ? (a.mine ? 'Pista: la reservo yo' : `Pista: la reserva ${n}`) : (a.mine ? 'Pista: la reserva el rival' : 'Pista: la reservas tú')}</span>`);
+  if (a.balls) out.push(`<span class="av-tag">${I.ball}${a.balls === 'me' ? (a.mine ? 'Bolas: las llevo yo' : `Bolas: las lleva ${n}`) : (a.mine ? 'Bolas: las lleva el rival' : 'Bolas: las llevas tú')}</span>`);
+  return out.length ? `<div class="av-tags">${out.join('')}</div>` : '';
+}
+function avCard(a) {
+  const go = !a.mine && !a.taken && avRetar(a);
+  const acts = a.mine
+    ? `<div class="av-act"><button type="button" class="btn sm ghost" data-av-edit="${a.id}">Editar</button><button type="button" class="btn sm ghost" data-av-del="${a.id}">Borrar</button></div>`
+    : `<div class="av-act">${go ? `<a class="btn sm" href="${go}">Retar</a>` : ''}${S.me && S.me.is_admin ? `<button type="button" class="btn sm ghost" data-av-del="${a.id}">Borrar</button>` : ''}</div>`;
+  return `<div class="box av-card${a.taken ? ' taken' : ''}${a.mine ? ' mine' : ''}">
+    <div class="av-top"><a class="av-who" href="#/jugador/${a.player.id}">${avatar(a.player)}<span><b>${esc(a.player.full_name)}${a.mine ? ' <small style="display:inline">· Tú</small>' : ''}</b><small>Nivel ${lvl(a.player.level)} · ${avDayText(a.day)}</small></span></a>
+      <span class="av-time">${I.clock}${avRange(a)}</span></div>
+    ${a.taken ? `<p class="closed-note">${I.ball}<span>Ocupada: ya tienes partido ese día.</span></p>` : ''}
+    ${avTags(a)}${a.note ? `<p class="av-note"><span data-nt>«${esc(a.note)}»</span></p>` : ''}${a.taken && a.mine ? `<div class="av-act"><button type="button" class="btn sm ghost" data-av-del="${a.id}">Borrar</button></div>` : acts}</div>`;
+}
+const avOthers = () => ((AVAIL && AVAIL.items) || []).filter((a) => !a.mine && !a.taken);
+/* Bloque compacto en Actividad: los 3 más próximos y el acceso a todos */
+function availStripHTML() {
+  if (!AVAIL || !AVAIL.ready || (S.season && S.season.phase !== 'regular')) return '';
+  const all = avOthers(), list = all.slice(0, 3), mine = AVAIL.items.filter((a) => a.mine && !a.taken).length;
+  const players = new Set(all.map((a) => a.player.id)).size;
+  return `<section class="av-strip" aria-label="Disponible para jugar">
+    <div class="av-h"><div><b>Disponible para jugar</b><span>${players ? (players === 1 ? '1 jugador busca partido' : `${players} jugadores buscan partido`) : 'Di cuándo puedes y que te reten'}</span></div>
+      <a class="av-pub" href="#/disponibles?nuevo=1">${I.plus}${mine ? 'Añadir' : 'Publicar'}</a></div>
+    ${list.length ? list.map((a) => { const go = avRetar(a); return `<div class="av-mini"><a href="#/jugador/${a.player.id}" aria-label="${esc(a.player.full_name)}">${avatar(a.player)}</a>
+      <a class="av-mini-t" href="#/disponibles"><b>${esc(a.player.full_name)}</b><small>${avDayText(a.day)} · ${a.from.slice(0, 2)}–${a.to.slice(0, 2)} h · Nv ${lvl(a.player.level)}</small></a>
+      ${go ? `<a class="av-go" href="${go}">Retar</a>` : ''}</div>`; }).join('') : '<p class="av-empty">Todavía nadie ha publicado cuándo puede jugar.</p>'}
+    <a class="av-more" href="#/disponibles">${all.length > 3 ? `Ver todas (${all.length})` : mine ? 'Ver la mía y todas' : 'Ver todas'}</a></section>`;
+}
+function loadAvailStrip() {
+  load('avail', 'avail', (d) => {
+    AVAIL = d; if (d.closed && S.season) S.season.closed = d.closed;
+    const el = document.getElementById('av-strip'); if (el) el.innerHTML = availStripHTML();
+  });
+}
+async function screenAvail(q) {
+  render(`<main class="screen">
+    <div class="top">${backBtn('tablon')}<div class="title">Disponibles</div><button type="button" class="icon-btn" id="av-new" aria-label="Publicar disponibilidad">${I.plus}</button></div>
+    <div id="avb"></div></main>${nav('tablon')}`);
+  document.getElementById('av-new').addEventListener('click', () => availForm());
+  load('avail', 'avail', (d) => { AVAIL = d; if (d.closed && S.season) S.season.closed = d.closed; paintAvail(); }, { skeleton: () => { const b = document.getElementById('avb'); if (b) b.innerHTML = spinner(); } });
+  if (q && q.get('nuevo')) setTimeout(() => { if (location.hash.startsWith('#/disponibles')) availForm(); }, 380);
+}
+function paintAvail() {
+  const b = document.getElementById('avb'); if (!b) return;
+  if (!AVAIL.ready) { b.innerHTML = '<div class="empty">Esta sección se activará en breve.</div>'; return; }
+  const myLvl = S.me ? Number(S.me.level) : null;
+  const mine = AVAIL.items.filter((a) => a.mine);
+  let others = avOthers();
+  const days = [...new Set(others.map((a) => a.day))];
+  if (avDay !== 'all' && !days.includes(avDay)) avDay = 'all';
+  if (avDay !== 'all') others = others.filter((a) => a.day === avDay);
+  if (avNear && myLvl) others = others.filter((a) => Math.abs(Number(a.player.level) - myLvl) <= 7);
+  const byDay = {}; for (const a of others) (byDay[a.day] ||= []).push(a);
+  b.innerHTML = `<p class="hint" style="margin-top:14px;text-align:left">Publica cuándo puedes jugar y reta directamente a quien coincida contigo. Caduca sola al pasar la hora.</p>
+    <div class="sec"><span class="label">Tu disponibilidad</span>
+      ${mine.length ? mine.map(avCard).join('') : ''}
+      <button type="button" class="btn block${mine.length ? ' ghost' : ''}" id="av-add" style="margin-top:10px">${mine.length ? 'Añadir otro día' : 'Publicar cuándo puedo jugar'}</button></div>
+    <div class="sec"><span class="label">Buscan partido</span>
+      <div class="av-filters" role="group" aria-label="Filtrar">
+        <button type="button" class="av-f" data-f-day="all" aria-pressed="${avDay === 'all'}">Todos los días</button>
+        ${days.map((d) => `<button type="button" class="av-f" data-f-day="${d}" aria-pressed="${avDay === d}">${avDayText(d)}</button>`).join('')}
+        ${myLvl ? `<button type="button" class="av-f" data-f-near="1" aria-pressed="${avNear}">Nivel parecido al mío</button>` : ''}
+      </div>
+      ${Object.keys(byDay).length ? Object.keys(byDay).sort().map((d) => `<div class="label" style="margin:14px 0 0 2px">${cap(fmtWhen(d, false))}</div>${byDay[d].map(avCard).join('')}`).join('')
+        : `<div class="empty" style="margin-top:10px">${avOthers().length ? 'Nadie con ese filtro.' : 'Todavía nadie ha publicado cuándo puede jugar.'}</div>`}
+    </div>`;
+  b.onclick = async (e) => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.id === 'av-add') return availForm();
+    if (t.dataset.fDay) { avDay = t.dataset.fDay; return paintAvail(); }
+    if (t.dataset.fNear) { avNear = !avNear; return paintAvail(); }
+    if (t.dataset.avEdit) return availForm(AVAIL.items.find((a) => a.id === Number(t.dataset.avEdit)));
+    if (t.dataset.avDel) {
+      const a = AVAIL.items.find((x) => x.id === Number(t.dataset.avDel)); if (!a) return;
+      const ok = await confirmBox(a.mine ? '¿Borrar tu disponibilidad?' : '¿Borrar esta disponibilidad?', `${esc(cap(fmtWhen(a.day, false)))} · ${avRange(a)}`, 'Borrar', true);
+      if (!ok) return;
+      try { await api('POST', `avail/${a.id}`, { action: 'delete' }); toast('Borrada.', true); refreshAvail(); } catch (err) { toast(err.message); }
+    }
+  };
+}
+const refreshAvail = () => load('avail', 'avail', (d) => { AVAIL = d; paintAvail(); const el = document.getElementById('av-strip'); if (el) el.innerHTML = availStripHTML(); }, { force: true });
+function availForm(a) {
+  const edit = !!a, t = today();
+  const days = [];
+  for (let i = 0; i < AV_DAYS; i++) { const d = addDays(t, i); if (S.season && d > S.season.ends_on) break; days.push(d); }
+  const hours = Array.from({ length: 16 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`);
+  const from = a ? a.from : '17:00', to = a ? a.to : '20:00';
+  const opt = (v, sel) => hours.map((h) => `<option value="${h}"${h === sel ? ' selected' : ''}>${h}</option>`).join('');
+  const who = (k, v, labels) => `<div class="chips reasons" data-k="${k}">${[['', 'Sin decidir'], ['me', labels[0]], ['other', labels[1]]].map(([x, l]) => `<button type="button" class="chip" data-v="${x}" aria-pressed="${(v || '') === x}">${l}</button>`).join('')}</div>`;
+  const taken = new Set(((AVAIL && AVAIL.items) || []).filter((x) => x.mine && (!a || x.id !== a.id)).map((x) => x.day));
+  sheet(`<h2>${edit ? 'Editar disponibilidad' : '¿Cuándo puedes jugar?'}</h2>
+    <div class="label" style="margin:14px 0 8px 2px">${edit ? 'Día' : 'Días (puedes elegir varios)'}</div>
+    <div class="chips" id="fd">${days.map((d) => { const x = dayChip(d);
+      if (isClosedDay(d)) return `<button type="button" class="chip full" disabled aria-disabled="true" title="El club está cerrado">${x.top}<small>Cerrado</small></button>`;
+      if (taken.has(d)) return `<button type="button" class="chip full" disabled aria-disabled="true" title="Ya la tienes publicada">${x.top}<small>Publicado</small></button>`;
+      return `<button type="button" class="chip" data-v="${d}" aria-pressed="${!!a && a.day === d}">${x.top}<small>${x.bottom}</small></button>`; }).join('')}</div>
+    <div class="label" style="margin:14px 0 8px 2px">Franja horaria</div>
+    <div class="av-range"><label>Desde<select id="ff">${opt('', from)}</select></label><label>Hasta<select id="ft">${opt('', to)}</select></label></div>
+    <div class="label" style="margin:14px 0 8px 2px">Pista</div>${who('court', a && a.court, ['La reservo yo', 'El rival'])}
+    <div class="label" style="margin:10px 0 8px 2px">Bolas</div>${who('balls', a && a.balls, ['Las llevo yo', 'El rival'])}
+    <label class="field" style="margin-top:12px">Nota (opcional)<input class="input" id="fn" maxlength="120" value="${a && a.note ? esc(a.note) : ''}" placeholder="Ej.: me valen 2 sets o partido largo"></label>
+    <p class="hint" style="margin-top:8px;text-align:left">Tu nivel (${lvl(S.me ? S.me.level : 0)}) sale solo. Desaparece al pasar la hora final o cuando aceptes un partido ese día.</p>
+    <div class="err hidden" id="fe" style="margin-top:8px"></div>
+    <div class="btns" style="margin-top:14px"><button type="button" class="btn ghost" data-close="no">Cancelar</button><button type="button" class="btn" id="fs">${edit ? 'Guardar' : 'Publicar'}</button></div>`, (sh, close) => {
+    const val = { days: new Set(a ? [a.day] : []), court: (a && a.court) || '', balls: (a && a.balls) || '' };
+    sh.querySelector('#fd').addEventListener('click', (e) => {
+      const c = e.target.closest('.chip'); if (!c || c.disabled) return;
+      if (edit) { val.days = new Set([c.dataset.v]); sh.querySelectorAll('#fd .chip').forEach((x) => x.setAttribute('aria-pressed', String(x === c))); return; }
+      const on = c.getAttribute('aria-pressed') !== 'true';
+      c.setAttribute('aria-pressed', String(on)); if (on) val.days.add(c.dataset.v); else val.days.delete(c.dataset.v);
+    });
+    sh.querySelectorAll('.chips.reasons').forEach((g) => g.addEventListener('click', (e) => {
+      const c = e.target.closest('.chip'); if (!c) return;
+      val[g.dataset.k] = c.dataset.v; g.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+    }));
+    const btn = sh.querySelector('#fs'), err = sh.querySelector('#fe');
+    btn.addEventListener('click', () => busy(btn, async () => {
+      try {
+        const body = { from: sh.querySelector('#ff').value, to: sh.querySelector('#ft').value, court: val.court || null, balls: val.balls || null, note: sh.querySelector('#fn').value };
+        if (!val.days.size) throw new Error('Elige al menos un día.');
+        if (body.to <= body.from) throw new Error('La hora final tiene que ser después de la inicial.');
+        if (edit) await api('POST', `avail/${a.id}`, { ...body, day: [...val.days][0] });
+        else await api('POST', 'avail', { ...body, days: [...val.days] });
+        close(true);
+        toast(edit ? 'Guardada.' : 'Publicada. Ya te pueden retar.', true);
+        if (location.hash.startsWith('#/disponibles')) refreshAvail(); else go('disponibles');
+      } catch (e2) { setErr(err, e2.message); }
+    }));
+  });
+}
+
 /* ── Contrapropuesta de hora ───────────────────────────────────────── */
 async function screenCounter(id) {
   render(`<main class="screen">${spinner()}</main>${nav('retos')}`);
@@ -3534,9 +3826,9 @@ async function screenCounter(id) {
       <div class="err hidden" id="e" style="margin-top:10px"></div>
       <button class="btn block" id="send" style="margin-top:16px">Proponer esta hora</button>`
       : '<p class="hint" style="margin-top:16px">Ya habéis cambiado la hora 3 veces. Habladlo directamente y, si hace falta, que uno cree un reto nuevo.</p>'}
-    <div class="btns" style="margin-top:12px"><button class="btn sm ghost" id="acc">Mejor acepto la suya</button></div>
+    ${isClosedDay(c.play_at) ? `<p class="closed-note" style="margin-top:12px">${I.lock}<span>El día que propone el club está cerrado: elige otro.</span></p>` : '<div class="btns" style="margin-top:12px"><button class="btn sm ghost" id="acc">Mejor acepto la suya</button></div>'}
   </main>${nav('retos')}`);
-  document.getElementById('acc').addEventListener('click', async (e) => {
+  document.getElementById('acc')?.addEventListener('click', async (e) => {
     try { await busy(e.currentTarget, () => api('POST', `challenge/${c.id}/respond`, { action: 'accept' })); toast('Partido aceptado.', true); go('retos'); } catch (err) { toast(err.message); }
   });
   if (c.countersLeft > 0) {
@@ -3631,6 +3923,7 @@ function showFeedTab(switching) {
   if (feedTab === 'agenda') return loadAgenda(switching ? 0 : null);
   if (feedTab === 'porra') return load('porra', 'porra', (d) => { if (feedTab !== 'porra') return; paintPorra(d); if (switching) slideIn(body, 1); }, { skeleton: () => { body.innerHTML = spinner(); } });
   load('feed', 'feed', (d, o) => { if (feedTab !== 'actividad') return; feedData(d, o); if (switching) slideIn(body, -1); }, { skeleton: () => { body.innerHTML = spinner(); } });
+  loadAvailStrip();
 }
 /* La semana va de lunes a domingo */
 function weekRange(w) {
@@ -3689,11 +3982,15 @@ function paintAgenda(d) {
     return `<div class="box ag${mine ? ' mine' : ''}"><div class="ag-t"><b>${m.play_at.slice(11, 16)}</b>${m.result ? '<span class="ag-done">Jugado</span>' : ''}</div>
       <div class="ag-m">${who(m.p1, m, 0)}${who(m.p2, m, 1)}${note || m.promo ? `<div class="ag-foot">${m.promo ? freeBadge() : ''}${note}</div>` : ''}${m.pred ? porraHTML(Object.assign(m.pred, { a: m.p1.id, winner: m.result && !m.result.walkover ? m.result.winner : null }), m.id, { id: m.p1.id, name: m.p1.full_name }, { id: m.p2.id, name: m.p2.full_name }, true) : ''}</div>${right}</div>`;
   };
-  const days = Object.keys(byDay).sort();
+  const closedIn = ((S.season && S.season.closed) || []).filter((x) => x >= from && x <= to);
+  const days = [...new Set([...Object.keys(byDay), ...closedIn])].sort();
+  const dayBlock = (day) => isClosedDay(day)
+    ? `<div class="sec"><span class="label${day === t ? ' today' : ''}">${dayLabel(day)}<span class="closed-tag">Cerrado</span></span>${(byDay[day] || []).map(card).join('')}<div class="closed-day">${I.lock}<span>El club está cerrado. No se juega.</span></div></div>`
+    : `<div class="sec"><span class="label${day === t ? ' today' : ''}">${dayLabel(day)}</span>${byDay[day].map(card).join('')}</div>`;
   body.innerHTML = `<div class="ag-week"><button type="button" class="icon-btn sm" data-w="-1" aria-label="Semana anterior" ${agendaWeek <= -1 ? 'disabled' : ''}>${I.back}</button>
       <div><b>${WEEK_LABEL[agendaWeek]}</b><span>${fmtRange()}</span></div>
       <button type="button" class="icon-btn sm" data-w="1" aria-label="Semana siguiente" ${agendaWeek >= 2 ? 'disabled' : ''} style="transform:scaleX(-1)">${I.back}</button></div>
-    <div id="agenda">${days.length ? days.map((day) => `<div class="sec"><span class="label${day === t ? ' today' : ''}">${dayLabel(day)}</span>${byDay[day].map(card).join('')}</div>`).join('')
+    <div id="agenda">${days.length ? days.map(dayBlock).join('')
       : `<div class="empty">No hay partidos esta semana.<br>Reta a alguien y aparecerá aquí.<div style="margin-top:16px"><a class="btn sm" href="#/">Ver la clasificación</a></div></div>`}</div>`;
   body.onclick = (e) => {
     const pb = e.target.closest('button[data-pick], button[data-pchange]');
@@ -3793,7 +4090,7 @@ function postHTML(p) {
 }
 function paintFeed() {
   const body = document.getElementById('body'); if (!body) return;
-  body.innerHTML = (feedPosts.length ? `<div style="margin-top:12px">${feedPosts.map(postHTML).join('')}</div>` : '<div class="empty">Todavía no hay nada. Lanza el primer reto.</div>')
+  body.innerHTML = `<div id="av-strip">${availStripHTML()}</div>` + (feedPosts.length ? `<div style="margin-top:12px">${feedPosts.map(postHTML).join('')}</div>` : '<div class="empty">Todavía no hay nada. Lanza el primer reto.</div>')
     + (feedMore ? '<div style="text-align:center;margin-top:14px"><button class="btn sm ghost" id="more">Ver más</button></div>' : '');
   body.onclick = async (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -4397,7 +4694,7 @@ function paintAdmin() {
    ════════════════════════════════════════════════════════════════════ */
 function go(path) { const h = '#/' + path; if (location.hash === h) route(); else location.hash = h; }
 const PUBLIC = new Set(['login', 'registro', 'registro/carta', 'olvide', 'privacidad', 'como-funciona', 'diag']);
-const DEPTH = { '': 0, ranking: 0, retos: 0, tablon: 0, perfil: 0, jugador: 1, masters: 1, ajustes: 1, carta: 2, privacidad: 1, reto: 1, chat: 1, resultado: 1, master: 1, retar: 2, admin: 2 };
+const DEPTH = { '': 0, ranking: 0, retos: 0, tablon: 0, perfil: 0, jugador: 1, masters: 1, ajustes: 1, carta: 2, privacidad: 1, reto: 1, chat: 1, resultado: 1, master: 1, retar: 2, admin: 2, disponibles: 1 };
 let lastDepth = null, lastTab = -1;
 async function route() {
   const raw = location.hash.replace(/^#\/?/, '');
@@ -4435,7 +4732,8 @@ async function route() {
     case 'como-funciona': return screenHow();
     case 'jugador': return screenPlayer(parts[1]);
     case 'perfil': return screenPlayer(null);
-    case 'retar': return screenChallenge(parts[1]);
+    case 'retar': return screenChallenge(parts[1], q);
+    case 'disponibles': return screenAvail(q);
     case 'retos': return screenRetos();
     case 'chat': return screenChat(parts[1]);
     case 'reto': return screenCounter(parts[1]);
