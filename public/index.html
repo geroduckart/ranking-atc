@@ -1671,7 +1671,6 @@ const EN = {/*DICT*/
   "Para entrar en un Máster hay que haber jugado al menos 5 partidos en toda la fase regular": "To get into a Masters you need at least 5 matches over the whole regular phase",
   "(los 60 días, hasta el 17 de enero). Los cuadros son de 8 según la clasificación por puntos: Oro, Plata, Bronce y Challenger.": "(the 60 days, until 17 January). The draws are groups of 8 from the points standings: Gold, Silver, Bronze and Challenger.",
   "La clasificación ya te enseña en qué Máster estarías si la temporada acabara hoy. Si al final no llegas a 5 partidos, te quedas fuera y sube el siguiente.": "The standings already show which Masters you'd be in if the season ended today. If you don't reach 5 matches by the end, you're out and the next player moves up.",
-  "Si la temporada acabara hoy. Para jugar tu Máster necesitas # partidos antes del *.": "If the season ended today. To play your Masters you need $1 matches before $2.",
   "Nunca cancela": "Never cancels",
   "Ha jugado todos sus partidos sin cancelar ninguno": "Has played all their matches without cancelling any",
   "Si cancelas a menudo, tu perfil lo muestra.": "If you cancel often, your profile shows it.",
@@ -3077,7 +3076,6 @@ async function screenRanking() {
       // Si la temporada acabara hoy: todos por puntos, cada uno en su Máster
       const all = [...d.qualified, ...d.others].sort((a, b) => (a.ppos ?? 999) - (b.ppos ?? 999)).filter(match);
       let lastZone = null;
-      html += `<p class="hint" style="margin:14px 6px 0;text-align:left">${T(`Si la temporada acabara hoy. Para jugar tu Máster necesitas ${sv.min_matches} partidos antes del ${dm(sv.ends_on)}.`)}</p>`;
       html += '<div class="list">';
       for (const r of all) {
         if (r.pzone !== lastZone) { const firstZ = lastZone === null; lastZone = r.pzone; html += `<div class="zone ${r.pzone}"><span>${ZONES[r.pzone][0]} · ${ZONES[r.pzone][1]}</span><span class="zr">${firstZ ? lupa : ''}PJ · Pts</span></div>`; }
