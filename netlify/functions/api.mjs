@@ -220,17 +220,18 @@ function stakes(me, meCount, rv, rvCount, S) {
 }
 const stakesLine = (s) => `Ganando 2-0: ${signed(s.win)} nivel · +${s.ptsWin} pts (2-1: +${s.ptsWin3}). Perdiendo 0-2: ${signed(s.loss)} nivel · +${s.ptsLoss} pt (1-2: +${s.ptsLoss3}).`;
 
-/** Desde el día 30, solo se puede retar a tu grupo de 8 y a los de al lado. Devuelve null si se puede. */
+/** Desde el 17 dic (día 29): solo a tu grupo y al de justo encima; el Oro, a su grupo y al Plata. Devuelve null si se puede. */
 function bandBlock(st, S, aId, bId) {
   const day = Math.round((new Date(madridToday()) - new Date(S.starts_on)) / 864e5) + 1;
-  if (S.phase !== 'regular' || day < R.BAND_FROM_DAY) return null;
+  if (S.phase !== 'regular' || day < R.BAND_RULE_DAY) return null;
   // Mismo orden que se ve en la clasificación («si acabara hoy»), para que los grupos coincidan con lo que ve el jugador
   const order = [...st.qualified, ...st.others].sort((x, y) => (x.ppos ?? 999) - (y.ppos ?? 999)).map((r) => r.id);
   const ia = order.indexOf(aId), ib = order.indexOf(bId);
   if (ia < 0 || ib < 0) return null;
   const ga = R.bandOf(ia), gb = R.bandOf(ib);
-  if (Math.abs(ga - gb) <= 1) return null;
-  return `Desde el día ${R.BAND_FROM_DAY} solo se puede retar al propio grupo y a los de al lado. Tú estás en el grupo ${R.bandName(ga)} y este jugador en el ${R.bandName(gb)}.`;
+  if (R.bandAllows(ga, gb)) return null;
+  const rule = ga === 0 ? 'Oro y Plata' : `${R.bandZone(ga)} y ${R.bandZone(ga - 1)}`;
+  return `Ahora solo puedes retar a tu grupo y al de justo encima (en tu caso, ${rule}). Tú estás en ${R.bandZone(ga)} (${R.bandName(ga)}) y este jugador en ${R.bandZone(gb)} (${R.bandName(gb)}).`;
 }
 
 /* Horario del club (horas de inicio). L-V 9-14 y 16-22 · S 9-14 y 17-21 · D 9-14 */

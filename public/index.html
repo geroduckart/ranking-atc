@@ -739,6 +739,17 @@ const S = { token: null, me: null, season: null, todo: 0, cache: {}, signup: nul
 /* ── Idioma: español o inglés. La app está escrita en español y se traduce al pintar. ── */
 /*I18N-START*/
 const EN = {/*DICT*/
+  "1.º–8.º": "1st–8th",
+  "9.º–16.º": "9th–16th",
+  "17.º–24.º": "17th–24th",
+  "del 25.º en adelante": "25th onwards",
+  "Hasta el 16 de diciembre se podía retar a cualquier jugador.": "Until 16 December you could challenge any player.",
+  "Desde el 17, solo a tu grupo de la clasificación y al de justo encima: Oro (1.º–8.º) reta a Oro y Plata; Plata (9.º–16.º), a Plata y Oro; Bronce (17.º–24.º), a Bronce y Plata; Challenger (25.º en adelante), a Challenger y Bronce.": "From the 17th, only your own group in the standings and the one right above: Gold (1st–8th) challenges Gold and Silver; Silver (9th–16th), Silver and Gold; Bronze (17th–24th), Bronze and Silver; Challenger (25th onwards), Challenger and Bronze.",
+  "Ahora solo puedes retar a tu grupo y al de justo encima (en tu caso, *). Tú estás en * (*) y este jugador en * (*).": "You can now only challenge your own group and the one right above (for you, $1). You're in $2 ($3) and this player is in $4 ($5).",
+  "Oro y Plata": "Gold and Silver",
+  "Plata y Oro": "Silver and Gold",
+  "Bronce y Plata": "Bronze and Silver",
+  "Challenger y Bronce": "Challenger and Bronze",
   "Nv #": "Lv $1",
   "La fase regular termina el *.": "The regular phase ends on $1.",
   "Disponible para jugar": "Available to play",
@@ -2136,7 +2147,7 @@ function madridNow() {
     .format(new Date()).replace('T', ' ');
 }
 const today = () => madridNow().slice(0, 10);
-const BAND_FROM_DAY = 30;          // igual que en rules.mjs: desde ese día, solo tu grupo y los de al lado
+const BAND_FROM_DAY = 29;          // = BAND_RULE_DAY de rules.mjs: desde ese día (17 dic), solo tu grupo y el de justo encima
 function addDays(day, n) { const d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function fmtWhen(ts, month = true) {
   const [d, t = ''] = String(ts).replace('T', ' ').split(' ');
@@ -4316,7 +4327,7 @@ function screenHow() {
     ${infoBoxHTML()}
     <h2>1. Retas a quien quieras</h2>
     <div class="howbox"><ul>
-      <li><b>Durante los primeros 30 días puedes retar a cualquier jugador.</b> Aprovéchalo: desde el día 30 solo puedes retar a tu grupo de 8 de la clasificación y a los grupos de justo encima y justo debajo.</li>
+      <li><b>Hasta el 16 de diciembre se podía retar a cualquier jugador.</b> Desde el 17, solo a tu grupo de la clasificación y al de justo encima: Oro (1.º–8.º) reta a Oro y Plata; Plata (9.º–16.º), a Plata y Oro; Bronce (17.º–24.º), a Bronce y Plata; Challenger (25.º en adelante), a Challenger y Bronce.</li>
       <li><b>Tu rival tiene 3 días para responder.</b> Si no contesta, el reto caduca y no pierdes nada.</li>
       <li><b>Máximo 3 partidos por semana.</b></li>
       <li><b>Contra el mismo rival, 1 partido hasta el día 30.</b> Desde el día 30 podéis jugar la revancha, una vez.</li>
@@ -4379,7 +4390,7 @@ function screenPrivacy() {
     <h2>Normas de la temporada</h2>
     <h3>Retos</h3>
     <ul>
-      <li><b>Durante los primeros 30 días puedes retar a cualquier jugador.</b> Desde el día 30, solo a tu grupo de 8 de la clasificación (1.º–8.º, 9.º–16.º, 17.º–24.º, 25.º en adelante) y a los grupos de justo encima y justo debajo.</li>
+      <li><b>Hasta el 16 de diciembre se podía retar a cualquier jugador.</b> Desde el 17, solo a tu grupo de la clasificación y al de justo encima: Oro (1.º–8.º) reta a Oro y Plata; Plata (9.º–16.º), a Plata y Oro; Bronce (17.º–24.º), a Bronce y Plata; Challenger (25.º en adelante), a Challenger y Bronce.</li>
       <li><b>Tu rival tiene 3 días para responder.</b> Si no contesta, el reto caduca y no pasa nada.</li>
       <li><b>Cuentan como máximo 3 partidos por semana.</b></li>
       <li><b>Contra el mismo rival, 1 partido hasta el día 30.</b> Desde el día 30 se puede jugar la revancha, una vez. No hay más partidos entre los dos en la temporada.</li>

@@ -39,8 +39,9 @@ export const pairCap = (date, startsOn) => (startsOn && seasonDay(date, startsOn
 /* Puntos por partido: gana 2-0 → 5 · gana 2-1 → 4 · pierde 2-1 → 2 · pierde 2-0 → 1. Perder por cancelar tarde → 0.
    +1 extra por ganar a alguien 5 niveles o más por encima (si ninguno está en sus 5 primeros partidos). */
 export const PTS_WIN = 5, PTS_WIN_3SETS = 4, PTS_LOSS = 1, PTS_LOSS_3SETS = 2, PTS_BONUS = 1, BONUS_GAP = 5;
-/** Desde este día de la fase regular, solo se puede retar a tu grupo de 8 y a los de al lado. */
-export const BAND_FROM_DAY = 30, BAND_SIZE = 8, BAND_LAST = 3;
+/** BAND_FROM_DAY: desde este día, punto extra por ganar a alguien 5+ niveles por encima y tope de partidos por pareja.
+ *  BAND_RULE_DAY: desde este día (17 dic en la T1), solo se puede retar a tu grupo y al de justo encima (el Oro, a su grupo y al Plata). */
+export const BAND_FROM_DAY = 30, BAND_RULE_DAY = 29, BAND_SIZE = 8, BAND_LAST = 3;
 export const TIERS = [
   ['oro', 'Máster Oro'],
   ['plata', 'Máster Plata'],
@@ -145,6 +146,9 @@ export const matchScore = (won, gameShare) => (won ? WIN_WEIGHT : 0) + GAMES_WEI
 /** Grupo de 8 según el puesto (0 = 1.º–8.º, 1 = 9.º–16.º, 2 = 17.º–24.º, 3 = del 25.º en adelante). */
 export const bandOf = (index) => Math.min(Math.floor(index / BAND_SIZE), BAND_LAST);
 export const bandName = (b) => ['1.º–8.º', '9.º–16.º', '17.º–24.º', 'del 25.º en adelante'][b];
+export const bandZone = (b) => ['Oro', 'Plata', 'Bronce', 'Challenger'][b];
+/** ¿Puede el grupo ga retar al grupo gb? Al propio y al de justo encima; el Oro, al propio y al Plata. */
+export const bandAllows = (ga, gb) => gb === ga || gb === ga - 1 || (ga === 0 && gb === 1);
 
 /* Semana ISO de una fecha 'YYYY-MM-DD' */
 export function isoWeek(day) {

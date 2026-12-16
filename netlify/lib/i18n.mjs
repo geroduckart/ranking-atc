@@ -239,6 +239,7 @@ const EN = {/*DICT*/
   "La fase regular ha terminado.": "The regular phase is over.",
   "Los retos se abren el *. ¡Ve preparando la raqueta!": "Challenges open on $1. Get your racket ready!",
   "Ya habéis jugado vuestro partido de esta temporada.": "You two have already played your match for this season.",
+  "Ahora solo puedes retar a tu grupo y al de justo encima (en tu caso, *). Tú estás en * (*) y este jugador en * (*).": "You can now only challenge your own group and the one right above (for you, $1). You're in $2 ($3) and this player is in $4 ($5).",
   "Desde el día # solo se puede retar al propio grupo y a los de al lado. Tú estás en el grupo * y este jugador en el *.": "From day $1 you can only challenge your own group and the ones next to it. You are in group $2 and this player is in $3.",
   "del 25.º en adelante": "25th and up",
   "Nuevo reto": "New challenge",
