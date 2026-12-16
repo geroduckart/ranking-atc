@@ -24,7 +24,7 @@ import { waChallenge, waCounter, waConfirmed, waReminder, waDraw, waNudge, waCan
 import { okNation } from '../lib/countries.mjs';
 
 
-const NUDGE_ON = true;         // rivales sugeridos cada semana (plantilla 'rivales_semana')
+const NUDGE_ON = false;        // rivales sugeridos cada semana (plantilla 'rivales_semana') — desactivado a petición del club (16 dic)
 const NUDGE_DAYS = 7;            // rivales sugeridos por WhatsApp a quien lleva estos días sin jugar (como mucho 1 por semana)
 const PROMO_MATCHES = 5;         // promoción de estreno: los primeros retos aceptados llevan pista y bolas gratis (insignia en el partido)
 const promoUsed = (sql) => sql`select count(*)::int as n from challenges where promo and status in ('accepted','done')`.then(([r]) => r.n);
