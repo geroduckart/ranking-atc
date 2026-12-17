@@ -265,6 +265,7 @@ const EN = {/*DICT*/
   "Elige una hora dentro de su franja.": "Pick a time inside their slot.",
   "Puedes proponer como mucho 3 horas.": "You can offer at most 3 times.",
   "* se ha apuntado a tu partido abierto.": "$1 joined your open match.",
+  "Este partido abierto es solo para *. Tú estás en * (*).": "This open match is only for $1. You're in $2 ($3).",
   "Ya tienes un reto abierto con *.": "You already have an open challenge with $1.",
   "La fase regular ha terminado: ya no se pueden crear retos.": "The regular phase is over: no more challenges can be created.",
   "Los retos se abren el *.": "Challenges open on $1.",

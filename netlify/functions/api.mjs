@@ -234,6 +234,20 @@ function bandBlock(st, S, aId, bId) {
   return `Ahora solo puedes retar a tu grupo y al de justo encima (en tu caso, ${rule}). Tú estás en ${R.bandZone(ga)} (${R.bandName(ga)}) y este jugador en ${R.bandZone(gb)} (${R.bandName(gb)}).`;
 }
 
+// Partido abierto: decide quien lo publica. Solo pueden apuntarse los de su grupo y los del grupo de justo encima
+// (Oro: Oro y Plata · Plata: Plata y Oro · Bronce: Bronce y Plata · Challenger: Challenger y Bronce)
+function openBlock(st, S, joinerId, authorId) {
+  const day = Math.round((new Date(madridToday()) - new Date(S.starts_on)) / 864e5) + 1;
+  if (S.phase !== 'regular' || day < R.BAND_RULE_DAY) return null;
+  const order = [...st.qualified, ...st.others].sort((x, y) => (x.ppos ?? 999) - (y.ppos ?? 999)).map((r) => r.id);
+  const ia = order.indexOf(authorId), ij = order.indexOf(joinerId);
+  if (ia < 0 || ij < 0) return null;
+  const ga = R.bandOf(ia), gj = R.bandOf(ij);
+  if (R.bandAllows(ga, gj)) return null;
+  const rule = ga === 0 ? 'Oro y Plata' : `${R.bandZone(ga)} y ${R.bandZone(ga - 1)}`;
+  return `Este partido abierto es solo para ${rule}. Tú estás en ${R.bandZone(gj)} (${R.bandName(gj)}).`;
+}
+
 /* Horario del club (horas de inicio). L-V 9-14 y 16-22 · S 9-14 y 17-21 · D 9-14 */
 function clubHours(d) {
   const wd = new Date(d + 'T12:00:00Z').getUTCDay();
@@ -1560,7 +1574,7 @@ on('GET', 'avail', async ({ req }) => {
     const st = await standings(db());
     for (const r of rows) {
       if (r.player === me.id || r.taken) continue;
-      r.block = bandBlock(st, S, me.id, r.player);
+      r.block = r.open ? openBlock(st, S, me.id, r.player) : bandBlock(st, S, me.id, r.player);
       r.match = mine.some((m) => m.day === r.day && m.from_t < r.to_t && r.from_t < m.to_t) && !r.block;
     }
   }
@@ -1628,7 +1642,7 @@ on('POST', 'avail/:id/join', async ({ req, params, body, out }) => {
   const [rv] = await sql`select * from players where id = ${a.player} and active`;
   if (!rv) fail('Ese jugador no está disponible.');
   if (injuredUntil(me)) fail(`Estás marcado como lesionado hasta el ${fmtDay(injuredUntil(me))}. Si ya estás bien, cámbialo en tu perfil.`);
-  const blocked = bandBlock(await standings(sql), S, me.id, rv.id);
+  const blocked = openBlock(await standings(sql), S, me.id, rv.id);
   if (blocked) fail(blocked);
   // Quién pone qué: lo que dijo el autor; si no dijo nada, lo elige quien se apunta
   const duty = a.court === 'me' || a.balls === 'other' ? 'balls' : a.balls === 'me' || a.court === 'other' ? 'court'
