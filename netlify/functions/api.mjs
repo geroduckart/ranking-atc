@@ -1793,7 +1793,8 @@ on('GET', 'admin', async ({ req }) => {
   try {
     const [[c]] = await Promise.all([sql`select count(*) filter (where ok)::int as ok, count(*) filter (where not ok)::int as fail from wa_log where at > now() - interval '24 hours'`]);
     const f = await sql`select w.at, w.template, w.error, p.full_name from wa_log w left join players p on replace(p.phone, '+', '') = w.to_phone
-      where not w.ok and w.at > now() - interval '7 days' order by w.at desc limit 15`;
+      where not w.ok and w.at > now() - interval '7 days' and w.template <> 'rivales_semana'   -- plantilla desactivada: sus fallos antiguos ya no importan
+      order by w.at desc limit 15`;
     wa = { ok: c.ok, fail: c.fail, fails: f.map((x) => ({ at: x.at, template: x.template, error: x.error, name: x.full_name })) };
     const [b] = await sql`select last_backup_at from season where id = 1`; backupAt = b && b.last_backup_at;
   } catch (e) {}
