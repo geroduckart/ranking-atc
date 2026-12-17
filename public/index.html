@@ -761,6 +761,9 @@ const S = { token: null, me: null, season: null, todo: 0, cache: {}, signup: nul
 /* ── Idioma: español o inglés. La app está escrita en español y se traduce al pintar. ── */
 /*I18N-START*/
 const EN = {/*DICT*/
+  "Tu disponibilidad ya la ven todos.": "Everyone can already see your availability.",
+  "Tus # disponibilidades ya las ven todos.": "Everyone can already see your $1 availability posts.",
+  "Cuando alguien más publique, aparecerá aquí.": "When someone else posts, it will show up here.",
   "No puedes apuntarte a este partido.": "You can't join this match.",
   "Horas propuestas": "Proposed times",
   "Dar otra hora a elegir": "Offer another time",
@@ -3776,7 +3779,7 @@ function avCard(a) {
     ${a.open && !a.taken ? `<p class="av-note" style="color:var(--muted);font-size:13px">${a.mine ? 'El primero que se apunte juega contigo, sin esperar tu respuesta.' : 'Partido abierto: el primero que se apunte juega, sin esperar respuesta.'}</p>` : ''}${avTags(a)}${a.note ? `<p class="av-note"><span data-nt>«${esc(a.note)}»</span></p>` : ''}${a.taken && a.mine ? `<div class="av-act"><button type="button" class="btn sm ghost" data-av-del="${a.id}">Borrar</button></div>` : acts}</div>`;
 }
 const avOthers = () => ((AVAIL && AVAIL.items) || []).filter((a) => !a.mine && !a.taken);
-const avStripList = () => { const o = avOthers(); return [...o.filter((a) => a.match), ...o.filter((a) => !a.match)]; };
+const avStripList = () => { const o = avOthers(), ok = (a) => !a.block; return [...o.filter((a) => a.match), ...o.filter((a) => !a.match && a.open && ok(a)), ...o.filter((a) => !a.match && !(a.open && ok(a)))]; };
 /* Bloque compacto en Actividad: los 3 más próximos y el acceso a todos */
 function availStripHTML() {
   if (!AVAIL || !AVAIL.ready || (S.season && S.season.phase !== 'regular')) return '';
@@ -3786,9 +3789,9 @@ function availStripHTML() {
   return `<section class="av-strip" aria-label="Disponible para jugar">
     <div class="av-h"><div><b>Disponible para jugar</b><span>${nMatch ? (nMatch === 1 ? '1 coincide contigo' : `${nMatch} coinciden contigo`) : players ? (players === 1 ? '1 jugador busca partido' : `${players} jugadores buscan partido`) : 'Di cuándo puedes y que te reten'}</span></div>
       <a class="av-pub" href="#/disponibles?nuevo=1">${I.plus}${mine ? 'Añadir' : 'Publicar'}</a></div>
-    ${list.length ? list.map((a) => { const go = avRetar(a); return `<div class="av-mini"><a href="#/jugador/${a.player.id}" aria-label="${esc(a.player.full_name)}">${avatar(a.player)}</a>
+    ${list.length ? list.map((a) => { const go = !a.block && avRetar(a); return `<div class="av-mini"><a href="#/jugador/${a.player.id}" aria-label="${esc(a.player.full_name)}">${avatar(a.player)}</a>
       <a class="av-mini-t" href="#/disponibles"><b>${esc(a.player.full_name)}${a.match ? ' <span class="av-match" style="vertical-align:2px;margin-left:4px">Coincidís</span>' : a.open ? ' <span class="av-open" style="vertical-align:2px;margin-left:4px">Abierto</span>' : ''}</b><small>${avDayText(a.day)} · ${a.from.slice(0, 2)}–${a.to.slice(0, 2)} h · Nv ${lvl(a.player.level)}</small></a>
-      ${go ? (a.open ? `<a class="av-go" href="#/disponibles?jugar=${a.id}">Me apunto</a>` : `<a class="av-go" href="${go}">Retar</a>`) : ''}</div>`; }).join('') : '<p class="av-empty">Todavía nadie ha publicado cuándo puede jugar.</p>'}
+      ${go ? (a.open ? `<a class="av-go" href="#/disponibles?jugar=${a.id}">Me apunto</a>` : `<a class="av-go" href="${go}">Retar</a>`) : ''}</div>`; }).join('') : mine ? `<p class="av-empty">${mine === 1 ? 'Tu disponibilidad ya la ven todos.' : `Tus ${mine} disponibilidades ya las ven todos.`} Cuando alguien más publique, aparecerá aquí.</p>` : '<p class="av-empty">Todavía nadie ha publicado cuándo puede jugar.</p>'}
     <a class="av-more" href="#/disponibles">${all.length > 3 ? `Ver todas (${all.length})` : mine ? 'Ver la mía y todas' : 'Ver todas'}</a></section>`;
 }
 function loadAvailStrip() {

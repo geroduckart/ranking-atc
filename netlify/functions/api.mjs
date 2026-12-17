@@ -407,6 +407,16 @@ on('GET', 'me', async ({ req }) => {
            and h.created_at > coalesce(case when c.challenger = ${uid} then c.seen_a else c.seen_b end, 'epoch')))::int as chat`,
     boardNews(sql, uid),
   ]);
+  // Tablón: suma los partidos abiertos nuevos (desde la última visita) a los que puedo apuntarme
+  try {
+    const nuevos = await sql`select a.player from availability a join players p on p.id = a.player and p.active
+      where a.open and not a.taken and a.player <> ${uid} and (a.day + a.to_t) > ${madridNow()}::timestamp
+        and a.updated_at > (select feed_seen_at from players where id = ${uid})`;
+    if (nuevos.length && S.phase === 'regular') {
+      const st = await standings(sql);
+      board.n += nuevos.filter((r) => !openBlock(st, S, uid, r.player)).length;
+    }
+  } catch (e) {}
   const locked = await cardLocked(sql, uid);
   // Actividad: última entrada y un registro por día (solo lo ve el club en su panel)
   try {
