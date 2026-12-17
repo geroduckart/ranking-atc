@@ -163,6 +163,8 @@ textarea.input{height:auto;padding:12px 14px;resize:none;font-size:15px;line-hei
 .av-match{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#E6F5EE;color:#137A52;font-size:11.5px;font-weight:800;letter-spacing:.01em}
 .av-open{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#FDEEE7;color:#B8461C;font-size:11.5px;font-weight:800}
 .av-flags{display:flex;gap:6px;margin-top:8px}
+.av-block{margin-top:12px;padding:10px 12px;border-radius:14px;background:#FFF4EC;color:#8A3A12;font-size:13px;line-height:1.4}
+.av-block b{color:#B8461C}
 .av-card.is-match{border-color:#BFE6D3}
 .av-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:#fff}
 .av-toggle b{display:block;font-size:14.5px}
@@ -759,6 +761,7 @@ const S = { token: null, me: null, season: null, todo: 0, cache: {}, signup: nul
 /* ── Idioma: español o inglés. La app está escrita en español y se traduce al pintar. ── */
 /*I18N-START*/
 const EN = {/*DICT*/
+  "No puedes apuntarte a este partido.": "You can't join this match.",
   "Horas propuestas": "Proposed times",
   "Dar otra hora a elegir": "Offer another time",
   "Opcional: propón hasta 3 horas y tu rival elige la que le vaya mejor.": "Optional: offer up to 3 times and your opponent picks the one that suits them.",
@@ -3755,10 +3758,11 @@ function avTags(a) {
   return out.length ? `<div class="av-tags">${out.join('')}</div>` : '';
 }
 function avCard(a) {
-  const go = !a.mine && !a.taken && avRetar(a);
+  const go = !a.mine && !a.taken && !a.block && avRetar(a);
   const join = go && a.open;
   const acts = a.mine
     ? `<div class="av-act"><button type="button" class="btn sm ghost" data-av-edit="${a.id}">Editar</button><button type="button" class="btn sm ghost" data-av-del="${a.id}">Borrar</button></div>`
+    : a.block && !a.taken ? `<p class="av-block">${a.open ? `<b>${esc(T('No puedes apuntarte a este partido.'))}</b> ` : ''}${esc(T(a.block))}</p>${S.me && S.me.is_admin ? `<div class="av-act"><button type="button" class="btn sm ghost" data-av-del="${a.id}">Borrar</button></div>` : ''}`
     : `<div class="av-act">${join ? `<button type="button" class="btn sm" data-av-join="${a.id}">Me apunto</button>` : go ? `<a class="btn sm" href="${go}">Retar</a>` : ''}${S.me && S.me.is_admin ? `<button type="button" class="btn sm ghost" data-av-del="${a.id}">Borrar</button>` : ''}</div>`;
   const flags = [a.match ? '<span class="av-match">Coincidís</span>' : '', a.open ? '<span class="av-open">Partido abierto</span>' : ''].join('');
   return `<div class="box av-card${a.taken ? ' taken' : ''}${a.mine ? ' mine' : ''}${a.match ? ' is-match' : ''}">${flags ? `<div class="av-flags" style="margin:0 0 10px">${flags}</div>` : ''}

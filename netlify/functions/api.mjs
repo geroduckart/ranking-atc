@@ -1540,7 +1540,7 @@ function checkAvailDay(day, to, S, from) {
   if (from && !clubHours(day).some((h) => h >= from && h < to)) fail(`El ${fmtDay(day).toLowerCase()} esa franja no coincide con el horario del club (L-V 9-14 y 16-22 · S 9-14 y 17-21 · D 9-14).`);
 }
 const availView = (r, me) => ({
-  id: Number(r.id), day: r.day, from: hhmm(r.from_t), to: hhmm(r.to_t), court: r.court, balls: r.balls, note: r.note, taken: r.taken, open: !!r.open, match: !!r.match,
+  id: Number(r.id), day: r.day, from: hhmm(r.from_t), to: hhmm(r.to_t), court: r.court, balls: r.balls, note: r.note, taken: r.taken, open: !!r.open, match: !!r.match, block: r.block || null,
   mine: r.player === me.id, player: { id: r.player, full_name: r.full_name, photo_v: r.photo_v, level: Number(r.level), injured_until: r.injured_until },
 });
 on('GET', 'avail', async ({ req }) => {
@@ -1554,12 +1554,14 @@ on('GET', 'avail', async ({ req }) => {
     where (a.day + a.to_t) > ${now}::timestamp and (not a.taken or a.player = ${me.id})
     order by a.day, a.from_t, a.id limit 200`;
   // Coincidencias: mismo día, franjas que se solapan y que yo pueda retarle (norma de grupos)
+  // y, para cada publicación ajena, el motivo si la norma de grupos no te deja jugar con esa persona
   const mine = rows.filter((r) => r.player === me.id && !r.taken);
-  if (mine.length) {
+  if (rows.some((r) => r.player !== me.id && !r.taken)) {
     const st = await standings(db());
     for (const r of rows) {
       if (r.player === me.id || r.taken) continue;
-      r.match = mine.some((m) => m.day === r.day && m.from_t < r.to_t && r.from_t < m.to_t) && !bandBlock(st, S, me.id, r.player);
+      r.block = bandBlock(st, S, me.id, r.player);
+      r.match = mine.some((m) => m.day === r.day && m.from_t < r.to_t && r.from_t < m.to_t) && !r.block;
     }
   }
   return { ready: true, items: rows.map((r) => availView(r, me)), closed: _closed.filter((d) => d >= now.slice(0, 10)) };
