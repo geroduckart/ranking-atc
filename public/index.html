@@ -148,6 +148,26 @@ textarea.input{height:auto;padding:12px 14px;resize:none;font-size:15px;line-hei
 .av-range select{width:100%;height:48px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:#fff;font:inherit;font-size:16px;color:var(--ink)}
 .av-range label{font-size:13px;font-weight:600;color:var(--muted);display:grid;gap:6px}
 .sheet .chips{margin:0 -2px}
+/* Retos con varias horas */
+.opt-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.opt-list:empty{display:none}
+.opt-chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 6px 0 12px;border-radius:999px;background:var(--soft);color:var(--navy);font-size:13.5px;font-weight:700}
+.opt-chip button{width:24px;height:24px;border:0;padding:0;background:transparent;border-radius:999px;display:grid;place-items:center;color:var(--muted)}
+.opt-chip button svg{width:14px;height:14px}
+.opt-add{margin-top:10px;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;border-radius:999px;border:1px dashed var(--card-line);color:var(--navy);font-size:13.5px;font-weight:700;background:transparent;transition:transform 160ms var(--ease)}
+.opt-add:active{transform:scale(.96)}
+.opt-add svg{width:16px;height:16px}
+.pick-at{display:grid;gap:8px;margin-top:12px}
+.pick-at .btn{justify-content:space-between}
+/* Coincidencias y partido abierto */
+.av-match{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#E6F5EE;color:#137A52;font-size:11.5px;font-weight:800;letter-spacing:.01em}
+.av-open{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#FDEEE7;color:#B8461C;font-size:11.5px;font-weight:800}
+.av-flags{display:flex;gap:6px;margin-top:8px}
+.av-card.is-match{border-color:#BFE6D3}
+.av-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:#fff}
+.av-toggle b{display:block;font-size:14.5px}
+.av-toggle small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.av-toggle input{width:44px;height:26px;flex:none;accent-color:var(--orange)}
 .when-note{display:block;padding:12px 2px;font-size:14px;color:var(--muted)}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-width:64px;height:48px;padding:0 14px;border-radius:16px;border:1px solid var(--card-line);background:var(--card);box-shadow:var(--card-shadow);color:var(--ink);font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
@@ -739,6 +759,28 @@ const S = { token: null, me: null, season: null, todo: 0, cache: {}, signup: nul
 /* ── Idioma: español o inglés. La app está escrita en español y se traduce al pintar. ── */
 /*I18N-START*/
 const EN = {/*DICT*/
+  "Horas propuestas": "Proposed times",
+  "Dar otra hora a elegir": "Offer another time",
+  "Opcional: propón hasta 3 horas y tu rival elige la que le vaya mejor.": "Optional: offer up to 3 times and your opponent picks the one that suits them.",
+  "Marca primero un día y una hora, y luego pulsa «Dar otra hora a elegir».": "First pick a day and a time, then tap «Offer another time».",
+  "Hora guardada. Marca otra en el calendario.": "Time saved. Pick another one.",
+  "Te propone # horas. Toca la que te vaya bien:": "They offer $1 times. Tap the one that suits you:",
+  "# horas para elegir": "$1 times to choose from",
+  "Coincidís": "You match",
+  "Partido abierto": "Open match",
+  "Abierto": "Open",
+  "Me apunto": "I'm in",
+  "El primero que se apunte juega contigo, sin esperar tu respuesta.": "The first player to join plays you, no reply needed.",
+  "Partido abierto: el primero que se apunte juega, sin esperar respuesta.": "Open match: the first player to join plays, no reply needed.",
+  "1 coincide contigo": "1 matches your times",
+  "# coinciden contigo": "$1 match your times",
+  "Coincidís en día y hora": "Same day and time as you",
+  "Jugar con *": "Play with $1",
+  "Elige la hora: el partido queda confirmado al momento.": "Pick the time: the match is confirmed right away.",
+  "Confirmar partido": "Confirm match",
+  "¡Partido confirmado con *!": "Match confirmed with $1!",
+  "Esa franja ya ha pasado.": "That time slot has passed.",
+  "El primero que se apunte juega contigo, sin esperar a que respondas.": "The first player to join plays you, without waiting for your reply.",
   "1.º–8.º": "1st–8th",
   "9.º–16.º": "9th–16th",
   "17.º–24.º": "17th–24th",
@@ -1118,6 +1160,13 @@ const EN = {/*DICT*/
   "* tiene 3 días para responder y le llegará un aviso por WhatsApp. La pista se reserva en el club. Os quedan # partidos entre vosotros esta temporada.": "$1 has 3 days to reply and will get a WhatsApp message. Book the court at the club. You two have $2 matches left this season.",
   "Reto enviado a *.": "Challenge sent to $1.",
   "Ya tenéis un reto abierto.": "You already have an open challenge.",
+  "Esa hora ya no está entre las propuestas.": "That time is no longer one of the options.",
+  "Esta disponibilidad no es un partido abierto: rétale normalmente.": "This isn't an open match: challenge them the usual way.",
+  "Llegas tarde: otro jugador ya se ha apuntado.": "Too late: another player has already joined.",
+  "Es tu propio partido abierto.": "That's your own open match.",
+  "Elige una hora dentro de su franja.": "Pick a time inside their slot.",
+  "Puedes proponer como mucho 3 horas.": "You can offer at most 3 times.",
+  "* se ha apuntado a tu partido abierto.": "$1 joined your open match.",
   "Ya tienes un reto abierto con *.": "You already have an open challenge with $1.",
   "La fase regular ha terminado: ya no se pueden crear retos.": "The regular phase is over: no more challenges can be created.",
   "Los retos se abren el *.": "Challenges open on $1.",
@@ -3302,6 +3351,9 @@ async function screenChallenge(id, q) {
       </div>
     </div>
     ${whenPicker('w')}
+    <div class="opt-list" id="opts" aria-label="Horas propuestas"></div>
+    <button type="button" class="opt-add" id="addopt">${I.plus}<span>Dar otra hora a elegir</span></button>
+    <p class="hint" style="margin:6px 2px 0;text-align:left">Opcional: propón hasta 3 horas y tu rival elige la que le vaya mejor.</p>
     <div class="label" style="margin:18px 0 0 2px">¿Qué pones tú?</div>
     <div class="duty" id="duty" role="group" aria-label="Qué pones tú"><i aria-hidden="true"></i>
       <button type="button" data-v="balls" aria-pressed="false">${I.ball}Llevo las bolas</button>
@@ -3332,12 +3384,28 @@ async function screenChallenge(id, q) {
     }
     const pc = q.get('p') && dEl.querySelector(`button[data-v="${q.get('p')}"]`); if (pc) pc.click();
   }
+  // Varias horas: «Dar otra hora a elegir» guarda la que está marcada y deja elegir otra (máximo 3 en total)
+  const opts = [], oEl = document.getElementById('opts'), addB = document.getElementById('addopt');
+  const optTxt = (o) => { const x = dayChip(o.date); return `${x.top} ${x.bottom} · ${o.time}`; };
+  const paintOpts = () => {
+    oEl.innerHTML = opts.map((o, i) => `<span class="opt-chip">${optTxt(o)}<button type="button" data-rm="${i}" aria-label="Quitar">${I.close}</button></span>`).join('');
+    addB.classList.toggle('hidden', opts.length >= 2);
+  };
+  const same = (a, b) => a.date === b.date && a.time === b.time;
+  addB.addEventListener('click', () => {
+    let w; try { w = get(); } catch (err) { return setErr(document.getElementById('e'), 'Marca primero un día y una hora, y luego pulsa «Dar otra hora a elegir».'); }
+    setErr(document.getElementById('e'), '');
+    if (!opts.some((o) => same(o, w))) opts.push({ date: w.date, time: w.time });
+    paintOpts(); toast('Hora guardada. Marca otra en el calendario.', true);
+  });
+  oEl.addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (b) { opts.splice(Number(b.dataset.rm), 1); paintOpts(); } });
   const btn = document.getElementById('send');
   btn.addEventListener('click', () => busy(btn, async () => {
     try {
-      const w = get();
+      let w = null; try { w = get(); } catch (err) { if (!opts.length) throw err; }
+      const options = [...opts]; if (w && !options.some((o) => same(o, w))) options.push({ date: w.date, time: w.time });
       if (!duty) throw new Error('Elige si llevas tú las bolas o reservas tú la pista.');
-      await api('POST', 'challenge', { to: p.id, date: w.date, time: w.time, duty, message: document.getElementById('msg')?.value || '' });
+      await api('POST', 'challenge', { to: p.id, options: options.slice(0, 3), date: options[0].date, time: options[0].time, duty, message: document.getElementById('msg')?.value || '' });
       toast(`Reto enviado a ${first(p.full_name)}.`, true);
       go('retos');
     } catch (err) { setErr(document.getElementById('e'), err.message); }
@@ -3364,7 +3432,7 @@ async function screenRetos() {
         await busy(b, () => api('POST', `challenge/${b.dataset.id}/duty`, { mine: b.dataset.duty }));
         toast(b.dataset.duty === 'balls' ? 'Hecho: tú llevas las bolas y tu rival reserva la pista.' : 'Hecho: tú reservas la pista y tu rival lleva las bolas.', true); reloadRetos();
       } else if (b.dataset.act === 'accept') {
-        const r = await busy(b, () => api('POST', `challenge/${b.dataset.id}/respond`, { action: 'accept' }));
+        const r = await busy(b, () => api('POST', `challenge/${b.dataset.id}/respond`, { action: 'accept', at: b.dataset.at || undefined }));
         toast(r && r.promo ? '¡Premio! Pista y bolas gratis en este partido.' : 'Partido aceptado. Reservad pista en el club.', true); reloadRetos();
       } else if (b.dataset.act === 'reject') {
         const text = 'Avisaremos a tu rival por WhatsApp. Si lo que no te va es la hora, mejor propón otra.';
@@ -3420,11 +3488,12 @@ function paintRetos(d, o) {
   const past = CH.filter((c) => !['pending', 'accepted'].includes(c.status));
   const M = d.masters;
   const card = (c, inner) => `<div class="box"><div class="row-between"><a href="#/jugador/${c.rival.id}" style="display:flex;gap:10px;align-items:center;color:var(--ink);min-width:0">${avatar({ id: c.rival.id, full_name: c.rival.name, photo_v: c.rival.photo_v })}
-      <span style="min-width:0"><b style="display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.rival.name)}</b><span class="when">${cap(fmtWhen(c.play_at))}</span></span></a>${chatHTML(c)}</div>${pillsHTML(c)}${chatPrev(c)}${c.status === 'pending' && isClosedDay(c.play_at) ? `<p class="closed-note">${I.lock}<span>${c.myTurn ? 'Ese día el club está cerrado: propón otra hora.' : 'Ese día el club está cerrado: tu rival tendrá que proponer otra hora.'}</span></p>` : ''}${inner}</div>`;
+      <span style="min-width:0"><b style="display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.rival.name)}</b><span class="when">${c.options ? `${c.options.length} horas para elegir` : cap(fmtWhen(c.play_at))}</span></span></a>${chatHTML(c)}</div>${pillsHTML(c)}${chatPrev(c)}${c.status === 'pending' && isClosedDay(c.play_at) ? `<p class="closed-note">${I.lock}<span>${c.myTurn ? 'Ese día el club está cerrado: propón otra hora.' : 'Ese día el club está cerrado: tu rival tendrá que proponer otra hora.'}</span></p>` : ''}${inner}</div>`;
   let html = '';
   const sec = (title, items) => items ? `<div class="sec"><span class="label">${title}</span>${items}</div>` : '';
   html += sec('Te toca responder', respond.map((c) => card(c, `${c.rival.flaky ? `<p class="flaky-note"><span aria-hidden="true">⚠️ </span>${esc(T(`${first(c.rival.name)} ha cancelado ${c.rival.cancels} partidos esta temporada.`))}</p>` : ''}
-    <div class="btns">${isClosedDay(c.play_at) ? `<a class="btn sm" href="#/reto/${c.id}">Otra hora</a>` : `<button class="btn sm" data-act="accept" data-id="${c.id}">Acepto</button><a class="btn sm ghost" href="#/reto/${c.id}">Otra hora</a>`}<button class="btn sm ghost" data-act="reject" data-id="${c.id}" data-ch="${c.iAmChallenger ? 1 : 0}">No puedo</button></div>`)).join(''));
+    ${c.options ? `<p class="hint" style="margin:10px 2px 0;text-align:left">Te propone ${c.options.length} horas. Toca la que te vaya bien:</p><div class="pick-at">${c.options.filter((o) => !isClosedDay(o) && o > madridNow()).map((o) => `<button class="btn sm ghost" data-act="accept" data-id="${c.id}" data-at="${o}"><span>${(({ top, bottom }) => `${top} ${bottom}`)(dayChip(o.slice(0, 10)))} · ${o.slice(11, 16)}</span><span>Acepto</span></button>`).join('')}</div>` : ''}
+    <div class="btns">${c.options ? `<a class="btn sm ghost" href="#/reto/${c.id}">Otra hora</a>` : isClosedDay(c.play_at) ? `<a class="btn sm" href="#/reto/${c.id}">Otra hora</a>` : `<button class="btn sm" data-act="accept" data-id="${c.id}">Acepto</button><a class="btn sm ghost" href="#/reto/${c.id}">Otra hora</a>`}<button class="btn sm ghost" data-act="reject" data-id="${c.id}" data-ch="${c.iAmChallenger ? 1 : 0}">No puedo</button></div>`)).join(''));
   html += sec('Resultados por confirmar', [
     ...confirm.map((c) => card(c, resultBox(c.match, c.rival.name))),
     ...M.filter((n) => n.match && n.match.status === 'pending' && !n.match.iReported).map((n) => masterCard(n, resultBox(n.match, n.rival.name))),
@@ -3687,27 +3756,31 @@ function avTags(a) {
 }
 function avCard(a) {
   const go = !a.mine && !a.taken && avRetar(a);
+  const join = go && a.open;
   const acts = a.mine
     ? `<div class="av-act"><button type="button" class="btn sm ghost" data-av-edit="${a.id}">Editar</button><button type="button" class="btn sm ghost" data-av-del="${a.id}">Borrar</button></div>`
-    : `<div class="av-act">${go ? `<a class="btn sm" href="${go}">Retar</a>` : ''}${S.me && S.me.is_admin ? `<button type="button" class="btn sm ghost" data-av-del="${a.id}">Borrar</button>` : ''}</div>`;
-  return `<div class="box av-card${a.taken ? ' taken' : ''}${a.mine ? ' mine' : ''}">
+    : `<div class="av-act">${join ? `<button type="button" class="btn sm" data-av-join="${a.id}">Me apunto</button>` : go ? `<a class="btn sm" href="${go}">Retar</a>` : ''}${S.me && S.me.is_admin ? `<button type="button" class="btn sm ghost" data-av-del="${a.id}">Borrar</button>` : ''}</div>`;
+  const flags = [a.match ? '<span class="av-match">Coincidís</span>' : '', a.open ? '<span class="av-open">Partido abierto</span>' : ''].join('');
+  return `<div class="box av-card${a.taken ? ' taken' : ''}${a.mine ? ' mine' : ''}${a.match ? ' is-match' : ''}">${flags ? `<div class="av-flags" style="margin:0 0 10px">${flags}</div>` : ''}
     <div class="av-top"><a class="av-who" href="#/jugador/${a.player.id}">${avatar(a.player)}<span><b>${esc(a.player.full_name)}${a.mine ? ' <small style="display:inline">· Tú</small>' : ''}</b><small>Nivel ${lvl(a.player.level)} · ${avDayText(a.day)}</small></span></a>
       <span class="av-time">${I.clock}${avRange(a)}</span></div>
     ${a.taken ? `<p class="closed-note">${I.ball}<span>Ocupada: ya tienes partido ese día.</span></p>` : ''}
-    ${avTags(a)}${a.note ? `<p class="av-note"><span data-nt>«${esc(a.note)}»</span></p>` : ''}${a.taken && a.mine ? `<div class="av-act"><button type="button" class="btn sm ghost" data-av-del="${a.id}">Borrar</button></div>` : acts}</div>`;
+    ${a.open && !a.taken ? `<p class="av-note" style="color:var(--muted);font-size:13px">${a.mine ? 'El primero que se apunte juega contigo, sin esperar tu respuesta.' : 'Partido abierto: el primero que se apunte juega, sin esperar respuesta.'}</p>` : ''}${avTags(a)}${a.note ? `<p class="av-note"><span data-nt>«${esc(a.note)}»</span></p>` : ''}${a.taken && a.mine ? `<div class="av-act"><button type="button" class="btn sm ghost" data-av-del="${a.id}">Borrar</button></div>` : acts}</div>`;
 }
 const avOthers = () => ((AVAIL && AVAIL.items) || []).filter((a) => !a.mine && !a.taken);
+const avStripList = () => { const o = avOthers(); return [...o.filter((a) => a.match), ...o.filter((a) => !a.match)]; };
 /* Bloque compacto en Actividad: los 3 más próximos y el acceso a todos */
 function availStripHTML() {
   if (!AVAIL || !AVAIL.ready || (S.season && S.season.phase !== 'regular')) return '';
-  const all = avOthers(), list = all.slice(0, 3), mine = AVAIL.items.filter((a) => a.mine && !a.taken).length;
+  const all = avOthers(), list = avStripList().slice(0, 3), mine = AVAIL.items.filter((a) => a.mine && !a.taken).length;
+  const nMatch = all.filter((a) => a.match).length;
   const players = new Set(all.map((a) => a.player.id)).size;
   return `<section class="av-strip" aria-label="Disponible para jugar">
-    <div class="av-h"><div><b>Disponible para jugar</b><span>${players ? (players === 1 ? '1 jugador busca partido' : `${players} jugadores buscan partido`) : 'Di cuándo puedes y que te reten'}</span></div>
+    <div class="av-h"><div><b>Disponible para jugar</b><span>${nMatch ? (nMatch === 1 ? '1 coincide contigo' : `${nMatch} coinciden contigo`) : players ? (players === 1 ? '1 jugador busca partido' : `${players} jugadores buscan partido`) : 'Di cuándo puedes y que te reten'}</span></div>
       <a class="av-pub" href="#/disponibles?nuevo=1">${I.plus}${mine ? 'Añadir' : 'Publicar'}</a></div>
     ${list.length ? list.map((a) => { const go = avRetar(a); return `<div class="av-mini"><a href="#/jugador/${a.player.id}" aria-label="${esc(a.player.full_name)}">${avatar(a.player)}</a>
-      <a class="av-mini-t" href="#/disponibles"><b>${esc(a.player.full_name)}</b><small>${avDayText(a.day)} · ${a.from.slice(0, 2)}–${a.to.slice(0, 2)} h · Nv ${lvl(a.player.level)}</small></a>
-      ${go ? `<a class="av-go" href="${go}">Retar</a>` : ''}</div>`; }).join('') : '<p class="av-empty">Todavía nadie ha publicado cuándo puede jugar.</p>'}
+      <a class="av-mini-t" href="#/disponibles"><b>${esc(a.player.full_name)}${a.match ? ' <span class="av-match" style="vertical-align:2px;margin-left:4px">Coincidís</span>' : a.open ? ' <span class="av-open" style="vertical-align:2px;margin-left:4px">Abierto</span>' : ''}</b><small>${avDayText(a.day)} · ${a.from.slice(0, 2)}–${a.to.slice(0, 2)} h · Nv ${lvl(a.player.level)}</small></a>
+      ${go ? (a.open ? `<a class="av-go" href="#/disponibles?jugar=${a.id}">Me apunto</a>` : `<a class="av-go" href="${go}">Retar</a>`) : ''}</div>`; }).join('') : '<p class="av-empty">Todavía nadie ha publicado cuándo puede jugar.</p>'}
     <a class="av-more" href="#/disponibles">${all.length > 3 ? `Ver todas (${all.length})` : mine ? 'Ver la mía y todas' : 'Ver todas'}</a></section>`;
 }
 function loadAvailStrip() {
@@ -3723,6 +3796,7 @@ async function screenAvail(q) {
   document.getElementById('av-new').addEventListener('click', () => availForm());
   load('avail', 'avail', (d) => { AVAIL = d; if (d.closed && S.season) S.season.closed = d.closed; paintAvail(); }, { skeleton: () => { const b = document.getElementById('avb'); if (b) b.innerHTML = spinner(); } });
   if (q && q.get('nuevo')) setTimeout(() => { if (location.hash.startsWith('#/disponibles')) availForm(); }, 380);
+  if (q && q.get('jugar')) { const id = Number(q.get('jugar')); const tryJoin = () => { const a = AVAIL && AVAIL.items.find((x) => x.id === id); if (a) availJoin(a); }; setTimeout(tryJoin, 450); }
 }
 function paintAvail() {
   const b = document.getElementById('avb'); if (!b) return;
@@ -3734,11 +3808,14 @@ function paintAvail() {
   if (avDay !== 'all' && !days.includes(avDay)) avDay = 'all';
   if (avDay !== 'all') others = others.filter((a) => a.day === avDay);
   if (avNear && myLvl) others = others.filter((a) => Math.abs(Number(a.player.level) - myLvl) <= 7);
+  const matches = avNear || avDay !== 'all' ? [] : others.filter((a) => a.match);
+  if (matches.length) others = others.filter((a) => !a.match);
   const byDay = {}; for (const a of others) (byDay[a.day] ||= []).push(a);
   b.innerHTML = `<p class="hint" style="margin-top:14px;text-align:left">Publica cuándo puedes jugar y reta directamente a quien coincida contigo. Caduca sola al pasar la hora.</p>
     <div class="sec"><span class="label">Tu disponibilidad</span>
       ${mine.length ? mine.map(avCard).join('') : ''}
       <button type="button" class="btn block${mine.length ? ' ghost' : ''}" id="av-add" style="margin-top:10px">${mine.length ? 'Añadir otro día' : 'Publicar cuándo puedo jugar'}</button></div>
+    ${matches.length ? `<div class="sec"><span class="label">Coincidís en día y hora</span>${matches.map(avCard).join('')}</div>` : ''}
     <div class="sec"><span class="label">Buscan partido</span>
       <div class="av-filters" role="group" aria-label="Filtrar">
         <button type="button" class="av-f" data-f-day="all" aria-pressed="${avDay === 'all'}">Todos los días</button>
@@ -3754,6 +3831,7 @@ function paintAvail() {
     if (t.dataset.fDay) { avDay = t.dataset.fDay; return paintAvail(); }
     if (t.dataset.fNear) { avNear = !avNear; return paintAvail(); }
     if (t.dataset.avEdit) return availForm(AVAIL.items.find((a) => a.id === Number(t.dataset.avEdit)));
+    if (t.dataset.avJoin) return availJoin(AVAIL.items.find((a) => a.id === Number(t.dataset.avJoin)));
     if (t.dataset.avDel) {
       const a = AVAIL.items.find((x) => x.id === Number(t.dataset.avDel)); if (!a) return;
       const ok = await confirmBox(a.mine ? '¿Borrar tu disponibilidad?' : '¿Borrar esta disponibilidad?', `${esc(cap(fmtWhen(a.day, false)))} · ${avRange(a)}`, 'Borrar', true);
@@ -3763,6 +3841,31 @@ function paintAvail() {
   };
 }
 const refreshAvail = () => load('avail', 'avail', (d) => { AVAIL = d; paintAvail(); const el = document.getElementById('av-strip'); if (el) el.innerHTML = availStripHTML(); }, { force: true });
+/* Partido abierto: eliges la hora (y, si el autor no lo dijo, qué pones tú) y queda confirmado al momento */
+function availJoin(a) {
+  if (!a) return;
+  const hours = avHours(a);
+  if (!hours.length) return toast('Esa franja ya ha pasado.');
+  const needDuty = !(a.court || a.balls);
+  sheet(`<h2>Jugar con ${esc(first(a.player.full_name))}</h2>
+    <p class="hint" style="text-align:left;margin-top:6px"><b>${esc(cap(fmtWhen(a.day, false)))} · ${avRange(a)}</b><br><span>Elige la hora: el partido queda confirmado al momento.</span></p>
+    <div class="chips" id="jh" style="margin-top:12px">${hours.map((h, i) => `<button type="button" class="chip" data-v="${h}" aria-pressed="${i === 0}">${h}</button>`).join('')}</div>
+    ${needDuty ? `<div class="label" style="margin:14px 0 8px 2px">¿Qué pones tú?</div><div class="chips reasons" id="jd"><button type="button" class="chip" data-v="balls" aria-pressed="true">Llevo las bolas</button><button type="button" class="chip" data-v="court" aria-pressed="false">Reservo la pista</button></div>` : avTags(a)}
+    <div class="err hidden" id="je" style="margin-top:10px"></div>
+    <div class="btns" style="margin-top:14px"><button type="button" class="btn ghost" data-close="no">Cancelar</button><button type="button" class="btn" id="jgo">Confirmar partido</button></div>`, (sh, close) => {
+    let time = hours[0], duty = needDuty ? 'balls' : null;
+    const pick = (box, set) => box && box.addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (!c) return; set(c.dataset.v); box.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === c))); });
+    pick(sh.querySelector('#jh'), (v) => { time = v; });
+    pick(sh.querySelector('#jd'), (v) => { duty = v; });
+    const btn = sh.querySelector('#jgo');
+    btn.addEventListener('click', () => busy(btn, async () => {
+      try {
+        await api('POST', `avail/${a.id}/join`, { time, duty });
+        close(true); toast(`¡Partido confirmado con ${first(a.player.full_name)}!`, true); go('retos');
+      } catch (err) { setErr(sh.querySelector('#je'), err.message); }
+    }));
+  });
+}
 function availForm(a) {
   const edit = !!a, t = today();
   const days = [];
@@ -3783,6 +3886,7 @@ function availForm(a) {
     <div class="label" style="margin:14px 0 8px 2px">Pista</div>${who('court', a && a.court, ['La reservo yo', 'El rival'])}
     <div class="label" style="margin:10px 0 8px 2px">Bolas</div>${who('balls', a && a.balls, ['Las llevo yo', 'El rival'])}
     <label class="field" style="margin-top:12px">Nota (opcional)<input class="input" id="fn" maxlength="120" value="${a && a.note ? esc(a.note) : ''}" placeholder="Ej.: me valen 2 sets o partido largo"></label>
+    <label class="av-toggle"><span><b>Partido abierto</b><small>El primero que se apunte juega contigo, sin esperar a que respondas.</small></span><input type="checkbox" id="fo"${a && a.open ? ' checked' : ''}></label>
     <p class="hint" style="margin-top:8px;text-align:left">Tu nivel (${lvl(S.me ? S.me.level : 0)}) sale solo. Desaparece al pasar la hora final o cuando aceptes un partido ese día.</p>
     <div class="err hidden" id="fe" style="margin-top:8px"></div>
     <div class="btns" style="margin-top:14px"><button type="button" class="btn ghost" data-close="no">Cancelar</button><button type="button" class="btn" id="fs">${edit ? 'Guardar' : 'Publicar'}</button></div>`, (sh, close) => {
@@ -3800,7 +3904,7 @@ function availForm(a) {
     const btn = sh.querySelector('#fs'), err = sh.querySelector('#fe');
     btn.addEventListener('click', () => busy(btn, async () => {
       try {
-        const body = { from: sh.querySelector('#ff').value, to: sh.querySelector('#ft').value, court: val.court || null, balls: val.balls || null, note: sh.querySelector('#fn').value };
+        const body = { from: sh.querySelector('#ff').value, to: sh.querySelector('#ft').value, court: val.court || null, balls: val.balls || null, note: sh.querySelector('#fn').value, open: sh.querySelector('#fo').checked };
         if (!val.days.size) throw new Error('Elige al menos un día.');
         if (body.to <= body.from) throw new Error('La hora final tiene que ser después de la inicial.');
         if (edit) await api('POST', `avail/${a.id}`, { ...body, day: [...val.days][0] });

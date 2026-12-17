@@ -307,3 +307,7 @@ alter table availability enable row level security;   -- solo la app (servidor) 
 drop trigger if exists availability_closed_days on availability;
 create trigger availability_closed_days before insert or update on availability
   for each row execute function block_closed_days();
+
+-- ── Retos con varias horas y partido abierto (migración 2026-12-17) ──
+alter table challenges   add column if not exists alt_at timestamp[];                 -- otras horas propuestas (además de play_at)
+alter table availability add column if not exists open   boolean not null default false; -- el primero que se apunte, juega

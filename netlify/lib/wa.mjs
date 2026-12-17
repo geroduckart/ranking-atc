@@ -130,11 +130,13 @@ const day = (ts, l) => {
    dio, la llamada no hace nada y el email sigue saliendo igual.          */
 
 /** Alguien te ha retado. La tercera variable es la fecha límite para responder. */
-export const waChallenge = (to, from, deadline, playAt) => {
+export const waChallenge = (to, from, deadline, playAt, alts = []) => {
   const l = lang(to);
   const old = ['reto_recibido', [firstName(to.full_name), from.full_name, day(deadline, l)]];
   if (!playAt) return sendTemplate(waTo(to), old[0], l, old[1]);
-  return sendNewOrOld(waTo(to), l, ['aviso_reto', [firstName(to.full_name), from.full_name, low(when(playAt, l), l), low(day(deadline, l), l)]], old);
+  // Con varias horas: «el jueves 18 a las 18:00 o el viernes 19 a las 10:00»
+  const whenTxt = [playAt, ...alts].map((x) => low(when(x, l), l)).join(l === 'en' ? ' or ' : ' o ');
+  return sendNewOrOld(waTo(to), l, ['aviso_reto', [firstName(to.full_name), from.full_name, whenTxt, low(day(deadline, l), l)]], old);
 };
 
 /** Tu rival propone otra hora. */

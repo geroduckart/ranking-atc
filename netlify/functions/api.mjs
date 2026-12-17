@@ -670,7 +670,11 @@ on('POST', 'challenge', async ({ req, body, out }) => {
   if (madridToday() < opens) fail(`Los retos se abren el ${fmtDay(opens)}.`);
   const to = checkId(String(body.to || ''));
   if (to === me.id) fail('No puedes retarte a ti mismo.');
-  const at = checkWhen(body.date, body.time, S);
+  // Hasta 3 horas para que el rival elija (la primera es la principal). Compatible con {date, time}.
+  const opts = (Array.isArray(body.options) && body.options.length ? body.options : [{ date: body.date, time: body.time }]).slice(0, 3);
+  const ats = [...new Set(opts.map((o) => checkWhen(o && o.date, o && o.time, S)))];
+  const at = ats[0], alts = ats.slice(1);
+  body.date = at.slice(0, 10);
   const [rv] = await sql`select * from players where id = ${to} and active`;
   if (!rv) fail('Ese jugador no está disponible.');
   if (injuredUntil(me)) fail(`Estás marcado como lesionado hasta el ${fmtDay(injuredUntil(me))}. Si ya estás bien, cámbialo en tu perfil.`);
@@ -679,7 +683,7 @@ on('POST', 'challenge', async ({ req, body, out }) => {
   const duty = ['balls', 'court'].includes(body.duty) ? body.duty : fail('Elige si llevas tú las bolas o reservas tú la pista.');
   const blocked = bandBlock(await standings(sql), S, me.id, to);
   if (blocked) fail(blocked);
-  await checkSlot(sql, at);
+  for (const x of ats) await checkSlot(sql, x);
   const ch = await sql.begin(async (tx) => {
     await tx`select pg_advisory_xact_lock(hashtext(${[me.id, to].sort().join('|')}))`;
     const [chk] = await tx`select
@@ -692,8 +696,8 @@ on('POST', 'challenge', async ({ req, body, out }) => {
     if (chk.played >= R.PAIR_CAP_LATE) fail('Ya habéis jugado la ida y la revancha. Esta temporada no se puede repetir más.');
     if (chk.played >= R.pairCap(body.date, S.starts_on)) fail(`Ya habéis jugado. La revancha se puede jugar desde el ${fmtDay(revengeDay(S))}.`);
     if (chk.mine >= OPEN_LIMIT) fail(`Tienes ${OPEN_LIMIT} retos esperando respuesta. Espera a que te contesten.`);
-    const [c] = await tx`insert into challenges (challenger, challenged, play_at, proposed_by, token, duty, seen_a)
-      values (${me.id}, ${to}, ${at}, ${me.id}, ${randomToken()}, ${duty}, now()) returning *, play_at::text as play_at`;
+    const [c] = await tx`insert into challenges (challenger, challenged, play_at, alt_at, proposed_by, token, duty, seen_a)
+      values (${me.id}, ${to}, ${at}, ${alts.length ? alts : null}, ${me.id}, ${randomToken()}, ${duty}, now()) returning *, play_at::text as play_at, alt_at::text[] as alt_at`;
     if (message) await tx`insert into chat (challenge_id, sender, body) values (${c.id}, ${me.id}, ${message})`;
     c.message = message;
     await tx`insert into feed (kind, actor, target, data) values ('challenge', ${me.id}, ${to}, ${tx.json({ challenge: c.id })})`;
@@ -702,7 +706,7 @@ on('POST', 'challenge', async ({ req, body, out }) => {
   if (wants(rv, 'challenges')) {
     const st = await standings(sql);
     out.push(() => challengeMail(ch, rv, me, st, false));
-    out.push(() => waChallenge(rv, me, new Date(new Date(ch.created_at).getTime() + CHALLENGE_DAYS * 864e5), ch.play_at));
+    out.push(() => waChallenge(rv, me, new Date(new Date(ch.created_at).getTime() + CHALLENGE_DAYS * 864e5), ch.play_at, alts));
   }
   return { challenge: { id: Number(ch.id) } };
 });
@@ -713,9 +717,9 @@ function challengeMail(c, to, from, st, isCounter, reminder = false) {
   return mail(to.email, (reminder ? 'Recordatorio: ' : '') + (isCounter ? `${firstName(from.full_name)} propone otra hora` : `${from.full_name} te ha retado`), {
     lines: [isCounter ? `<b>${fn}</b> no puede a la hora que dijiste y propone otra:` : `<b>${fn}</b> (nivel ${Math.round(from.level)}) quiere jugar contigo:`,
       c.message ? `«${esc(c.message)}»` : ''].filter(Boolean),
-    highlight: { big: esc(cap(fmtWhen(c.play_at))), small: stakesLine(s) },
+    highlight: { big: esc(cap(fmtWhen(c.play_at))) + (c.alt_at && c.alt_at.length ? `<br><span style="font-size:15px;font-weight:600">o ${c.alt_at.map((x) => esc(fmtWhen(String(x)))).join(' · o ')}</span>` : ''), small: stakesLine(s) },
     buttons: [
-      { label: 'Acepto', url: actUrl('c', c.id, c.token, 'accept') },
+      { label: c.alt_at && c.alt_at.length ? 'Elegir hora' : 'Acepto', url: c.alt_at && c.alt_at.length ? appUrl('retos') : actUrl('c', c.id, c.token, 'accept') },
       { label: 'Otra hora', url: appUrl(`reto/${c.id}`), style: 'ghost' },
       { label: 'No puedo', url: actUrl('c', c.id, c.token, 'reject'), style: 'ghost' },
     ],
@@ -728,7 +732,7 @@ on('GET', 'retos', async ({ req }) => {
   const uid = sessionUid(req).u;
   const sql = db();
   const [me, S, chs, nodes, rounds] = await Promise.all([auth(req), season(sql), sql`select c.id, c.challenger, c.challenged, c.play_at::text as play_at, c.proposed_by, c.counters, c.message, c.status,
-      c.walkover, c.promo, c.updated_at, c.duty, c.post_at::text as post_at, c.post_by, c.post_reason, a.full_name as challenger_name,
+      c.walkover, c.promo, c.updated_at, c.duty, c.post_at::text as post_at, c.post_by, c.post_reason, c.alt_at::text[] as alt_at, a.full_name as challenger_name,
       (select count(*) from chat h where h.challenge_id = c.id and h.sender is distinct from ${uid}
          and h.created_at > coalesce(case when c.challenger = ${uid} then c.seen_a else c.seen_b end, 'epoch'))::int as unread,
       (select count(*) from chat h where h.challenge_id = c.id)::int as msgs,
@@ -758,6 +762,7 @@ on('GET', 'retos', async ({ req }) => {
     const iAmChallenger = c.challenger === me.id;
     return {
       id: Number(c.id), status: c.status, play_at: c.play_at, message: c.message, counters: c.counters, walkover: c.walkover, promo: !!c.promo,
+      options: c.status === 'pending' && c.alt_at && c.alt_at.length ? [c.play_at, ...c.alt_at].map((x) => String(x).slice(0, 16)) : null,
       postpone: c.post_at ? { at: c.post_at, byMe: c.post_by === me.id, reason: c.post_reason } : null,
       myDuty: dutyOf(c, me.id), lateCancel: lateCancel(c) && S.phase === 'regular', unread: c.unread, msgs: c.msgs, lastMsg: c.last_msg, lastSys: !!c.last_sys, fbDone: !!c.fb_done, updated_at: c.updated_at, chatOpen: chatOpen(c),
       rival: { id: iAmChallenger ? c.challenged : c.challenger, name: iAmChallenger ? c.challenged_name : c.challenger_name, photo_v: iAmChallenger ? c.challenged_pv : c.challenger_pv,
@@ -863,7 +868,7 @@ async function respond(sql, id, me, action, body, out) {
   const S = await season(sql);
   let result;
   await sql.begin(async (tx) => {
-    const [c] = await tx`select *, play_at::text as play_at from challenges where id = ${id} for update`;
+    const [c] = await tx`select *, play_at::text as play_at, alt_at::text[] as alt_at from challenges where id = ${id} for update`;
     if (!c || (c.challenger !== me.id && c.challenged !== me.id)) fail('Reto no encontrado.', 404);
     if (c.status === 'pending' && new Date(c.created_at) < new Date(Date.now() - CHALLENGE_DAYS * 864e5)) {
       await tx`update challenges set status = 'expired', updated_at = now() where id = ${id}`;
@@ -874,13 +879,21 @@ async function respond(sql, id, me, action, body, out) {
     const P = await playersById(tx, [c.challenger, c.challenged]);
     const other = P[c.challenger === me.id ? c.challenged : c.challenger];
     if (action === 'accept') {
+      // Si el reto trae varias horas, quien acepta elige una
+      if (body && body.at && c.alt_at && c.alt_at.length) {
+        const pick = String(body.at).replace('T', ' ').slice(0, 16);
+        const allowed = [c.play_at, ...c.alt_at].map((x) => String(x).slice(0, 16));
+        if (!allowed.includes(pick)) fail('Esa hora ya no está entre las propuestas.');
+        if (pick <= madridNow()) fail('Esa hora ya ha pasado. Elige otra o propón otra hora.');
+        c.play_at = pick + ':00';
+      }
       if (isClosed(c.play_at)) fail(closedMsg(c.play_at, 'Proponle otra fecha con «Otra hora».'));
       // los primeros PROMO_MATCHES retos aceptados (y no cancelados) llevan pista y bolas gratis
       await tx`select pg_advisory_xact_lock(hashtext('promo'))`;
       await tx`select pg_advisory_xact_lock(hashtext(${'slot ' + c.play_at.slice(0, 16)}))`;
       await checkSlot(tx, c.play_at, c.id);
       const promo = S.phase === 'regular' && (await promoUsed(tx)) < PROMO_MATCHES;
-      await tx`update challenges set status = 'accepted', promo = ${promo}, responded_by = ${me.id}, updated_at = now() where id = ${id}`;
+      await tx`update challenges set status = 'accepted', play_at = ${c.play_at}, alt_at = null, promo = ${promo}, responded_by = ${me.id}, updated_at = now() where id = ${id}`;
       c.promo = promo;
       await tx`insert into feed (kind, actor, target, data) values ('accepted', ${c.challenger}, ${c.challenged}, ${tx.json({ challenge: c.id, play_at: c.play_at })})`;
       for (const p of [P[c.challenger], P[c.challenged]]) {
@@ -901,7 +914,7 @@ async function respond(sql, id, me, action, body, out) {
       if (c.counters >= COUNTER_LIMIT) fail('Ya habéis cambiado la hora 3 veces. Habladlo directamente y que uno cree un reto nuevo.');
       const at = checkWhen(body.date, body.time, S);
       await checkSlot(tx, at);
-      const [u] = await tx`update challenges set play_at = ${at}, proposed_by = ${me.id}, counters = counters + 1, token = ${randomToken()},
+      const [u] = await tx`update challenges set play_at = ${at}, alt_at = null, proposed_by = ${me.id}, counters = counters + 1, token = ${randomToken()},
         reminded = false, updated_at = now() where id = ${id} returning *, play_at::text as play_at`;
       if (wants(other, 'challenges')) {
         const st = await standings(tx);
@@ -1515,7 +1528,7 @@ function checkAvail(b, S) {
   if (from < '08:00' || to > '23:00') fail('Elige una franja entre las 8:00 y las 23:00.');
   const who = (v) => (AVAIL_WHO.includes(v) ? v : null);
   const note = String(b.note || '').replace(/\s+/g, ' ').trim().slice(0, 120) || null;
-  return { from, to, court: who(b.court), balls: who(b.balls), note };
+  return { from, to, court: who(b.court), balls: who(b.balls), note, open: !!b.open };
 }
 function checkAvailDay(day, to, S, from) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day || ''))) fail('Elige el día.');
@@ -1527,12 +1540,12 @@ function checkAvailDay(day, to, S, from) {
   if (from && !clubHours(day).some((h) => h >= from && h < to)) fail(`El ${fmtDay(day).toLowerCase()} esa franja no coincide con el horario del club (L-V 9-14 y 16-22 · S 9-14 y 17-21 · D 9-14).`);
 }
 const availView = (r, me) => ({
-  id: Number(r.id), day: r.day, from: hhmm(r.from_t), to: hhmm(r.to_t), court: r.court, balls: r.balls, note: r.note, taken: r.taken,
+  id: Number(r.id), day: r.day, from: hhmm(r.from_t), to: hhmm(r.to_t), court: r.court, balls: r.balls, note: r.note, taken: r.taken, open: !!r.open, match: !!r.match,
   mine: r.player === me.id, player: { id: r.player, full_name: r.full_name, photo_v: r.photo_v, level: Number(r.level), injured_until: r.injured_until },
 });
 on('GET', 'avail', async ({ req }) => {
   const me = await auth(req);
-  await season();
+  const S = await season();
   if (!(await availReady())) return { ready: false, items: [], closed: _closed };
   const now = madridNow();
   const rows = await db()`select a.*, a.day::text as day, a.from_t::text as from_t, a.to_t::text as to_t,
@@ -1540,6 +1553,15 @@ on('GET', 'avail', async ({ req }) => {
     from availability a join players p on p.id = a.player and p.active
     where (a.day + a.to_t) > ${now}::timestamp and (not a.taken or a.player = ${me.id})
     order by a.day, a.from_t, a.id limit 200`;
+  // Coincidencias: mismo día, franjas que se solapan y que yo pueda retarle (norma de grupos)
+  const mine = rows.filter((r) => r.player === me.id && !r.taken);
+  if (mine.length) {
+    const st = await standings(db());
+    for (const r of rows) {
+      if (r.player === me.id || r.taken) continue;
+      r.match = mine.some((m) => m.day === r.day && m.from_t < r.to_t && r.from_t < m.to_t) && !bandBlock(st, S, me.id, r.player);
+    }
+  }
   return { ready: true, items: rows.map((r) => availView(r, me)), closed: _closed.filter((d) => d >= now.slice(0, 10)) };
 });
 on('POST', 'avail', async ({ req, body }) => {
@@ -1555,9 +1577,9 @@ on('POST', 'avail', async ({ req, body }) => {
   const [{ n }] = await sql`select count(*)::int as n from availability where player = ${me.id} and (day + to_t) > ${madridNow()}::timestamp`;
   if (n + days.length > AVAIL_MAX) fail(`Puedes tener como mucho ${AVAIL_MAX} disponibilidades publicadas a la vez.`);
   for (const d of days) {
-    await sql`insert into availability (player, day, from_t, to_t, court, balls, note) values (${me.id}, ${d}, ${v.from}, ${v.to}, ${v.court}, ${v.balls}, ${v.note})
+    await sql`insert into availability (player, day, from_t, to_t, court, balls, note, open) values (${me.id}, ${d}, ${v.from}, ${v.to}, ${v.court}, ${v.balls}, ${v.note}, ${v.open})
       on conflict (player, day) do update set from_t = excluded.from_t, to_t = excluded.to_t, court = excluded.court, balls = excluded.balls,
-        note = excluded.note, taken = false, updated_at = now()`;
+        note = excluded.note, open = excluded.open, taken = false, updated_at = now()`;
   }
   return { ok: true, n: days.length };
 });
@@ -1582,8 +1604,65 @@ on('POST', 'avail/:id', async ({ req, params, body }) => {
     if (dup) fail('Ya tienes una disponibilidad publicada ese día. Edita esa.');
   }
   await sql`update availability set day = ${day}, from_t = ${v.from}, to_t = ${v.to}, court = ${v.court}, balls = ${v.balls}, note = ${v.note},
-    taken = false, updated_at = now() where id = ${id}`;
+    open = ${v.open}, taken = false, updated_at = now() where id = ${id}`;
   return { ok: true };
+});
+
+/* Partido abierto: el primero que se apunta juega. Crea el partido ya aceptado (sin WhatsApp: aviso en la app y email). */
+on('POST', 'avail/:id/join', async ({ req, params, body, out }) => {
+  const me = await auth(req);
+  const sql = db();
+  const S = await season(sql);
+  if (!(await availReady())) fail('Esta sección aún no está activada.', 503);
+  if (S.phase !== 'regular') fail('La fase regular ha terminado.');
+  const [a] = await sql`select a.*, a.day::text as day, a.from_t::text as from_t, a.to_t::text as to_t from availability a where a.id = ${checkNum(params[0])}`;
+  if (!a) fail('Esa disponibilidad ya no existe.', 404);
+  if (!a.open) fail('Esta disponibilidad no es un partido abierto: rétale normalmente.');
+  if (a.taken) fail('Llegas tarde: otro jugador ya se ha apuntado.');
+  if (a.player === me.id) fail('Es tu propio partido abierto.');
+  const time = String(body.time || '');
+  if (!/^\d{2}:\d{2}$/.test(time) || time < hhmm(a.from_t) || time >= hhmm(a.to_t)) fail('Elige una hora dentro de su franja.');
+  const at = checkWhen(a.day, time, S);
+  const [rv] = await sql`select * from players where id = ${a.player} and active`;
+  if (!rv) fail('Ese jugador no está disponible.');
+  if (injuredUntil(me)) fail(`Estás marcado como lesionado hasta el ${fmtDay(injuredUntil(me))}. Si ya estás bien, cámbialo en tu perfil.`);
+  const blocked = bandBlock(await standings(sql), S, me.id, rv.id);
+  if (blocked) fail(blocked);
+  // Quién pone qué: lo que dijo el autor; si no dijo nada, lo elige quien se apunta
+  const duty = a.court === 'me' || a.balls === 'other' ? 'balls' : a.balls === 'me' || a.court === 'other' ? 'court'
+    : ['balls', 'court'].includes(body.duty) ? body.duty : fail('Elige si llevas tú las bolas o reservas tú la pista.');
+  await checkSlot(sql, at);
+  const ch = await sql.begin(async (tx) => {
+    await tx`select pg_advisory_xact_lock(hashtext(${'avail ' + a.id}))`;
+    await tx`select pg_advisory_xact_lock(hashtext(${[me.id, rv.id].sort().join('|')}))`;
+    await tx`select pg_advisory_xact_lock(hashtext('promo'))`;
+    const [still] = await tx`select taken from availability where id = ${a.id} for update`;
+    if (!still || still.taken) fail('Llegas tarde: otro jugador ya se ha apuntado.');
+    const [chk] = await tx`select
+        (select count(*) from challenges where status in ('pending','accepted')
+          and ((challenger = ${me.id} and challenged = ${rv.id}) or (challenger = ${rv.id} and challenged = ${me.id})))::int as open,
+        (select count(*) from matches where master_id is null and status in ('pending','confirmed','disputed')
+          and ((p1 = ${me.id} and p2 = ${rv.id}) or (p1 = ${rv.id} and p2 = ${me.id})))::int as played`;
+    if (chk.open) fail(`Ya tienes un reto abierto con ${firstName(rv.full_name)}. Míralo en Partidos.`);
+    if (chk.played >= R.PAIR_CAP_LATE) fail('Ya habéis jugado la ida y la revancha. Esta temporada no se puede repetir más.');
+    if (chk.played >= R.pairCap(a.day, S.starts_on)) fail(`Ya habéis jugado. La revancha se puede jugar desde el ${fmtDay(revengeDay(S))}.`);
+    await tx`select pg_advisory_xact_lock(hashtext(${'slot ' + at.slice(0, 16)}))`;
+    await checkSlot(tx, at);
+    const promo = (await promoUsed(tx)) < PROMO_MATCHES;
+    const [c] = await tx`insert into challenges (challenger, challenged, play_at, proposed_by, responded_by, status, promo, token, duty, seen_a)
+      values (${me.id}, ${rv.id}, ${at}, ${me.id}, ${rv.id}, 'accepted', ${promo}, ${randomToken()}, ${duty}, now()) returning *, play_at::text as play_at`;
+    await tx`insert into chat (challenge_id, sender, body) values (${c.id}, null, ${`${firstName(me.full_name)} se ha apuntado a tu partido abierto.`})`;
+    await tx`insert into feed (kind, actor, target, data) values ('accepted', ${me.id}, ${rv.id}, ${tx.json({ challenge: c.id, play_at: c.play_at })})`;
+    return c;
+  });
+  out.unshift(() => markAvailTaken([me.id, rv.id], a.day));
+  if (wants(rv, 'challenges')) out.push(() => mail(rv.email, `${firstName(me.full_name)} se apunta a tu partido abierto`, {
+    lines: [`<b>${esc(me.full_name)}</b> se ha apuntado a tu partido abierto. Ya está confirmado:`],
+    highlight: { big: esc(cap(fmtWhen(ch.play_at))), small: 'Almuñécar Tennis Club. Reservad pista en el club.' },
+    buttons: [{ label: 'Ver el partido', url: appUrl('retos') }],
+    foot: 'Si no puedes, cancélalo en la app con al menos 6 horas de antelación.',
+  }));
+  return { challenge: { id: Number(ch.id) } };
 });
 
 on('GET', 'feed', async ({ req, url }) => {
