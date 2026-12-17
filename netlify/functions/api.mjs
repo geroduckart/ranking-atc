@@ -1523,6 +1523,7 @@ on('GET', 'agenda', async ({ req, url }) => {
    Caduca sola al pasar la hora final; al aceptar un reto, la de ese día queda ocupada.
    ════════════════════════════════════════════════════════════════════ */
 const AVAIL_DAYS = 10, AVAIL_MAX = 10;
+const CAL_UNTIL = '2027-01-03';   // calendario abierto como mínimo hasta aquí (mismo valor en el cliente)
 const AVAIL_WHO = ['me', 'other'];   // quién reserva pista / trae bolas: yo · el rival (vacío = sin decidir)
 let _availOk = null;                 // ¿existe ya la tabla? (hasta que se ejecute la migración, la sección no sale)
 async function availReady() {
@@ -1549,7 +1550,7 @@ function checkAvailDay(day, to, S, from) {
   const now = madridNow(), t = now.slice(0, 10);
   if (isClosed(day)) fail(closedMsg(day));
   if (day < t || `${day} ${to}` <= now) fail('Ese día u hora ya ha pasado.');
-  if (day > addDays(t, AVAIL_DAYS - 1)) fail(`Elige un día dentro de los próximos ${AVAIL_DAYS} días.`);
+  if (day > addDays(t, AVAIL_DAYS - 1) && day > CAL_UNTIL) fail(`Elige un día dentro de los próximos ${AVAIL_DAYS} días.`);
   if (S && day > String(S.ends_on)) fail(`La fase regular termina el ${fmtDay(S.ends_on)}.`);
   if (from && !clubHours(day).some((h) => h >= from && h < to)) fail(`El ${fmtDay(day).toLowerCase()} esa franja no coincide con el horario del club (L-V 9-14 y 16-22 · S 9-14 y 17-21 · D 9-14).`);
 }
