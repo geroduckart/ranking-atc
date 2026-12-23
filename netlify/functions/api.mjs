@@ -190,10 +190,14 @@ async function recompute(sql) {
 const injuredUntil = (p) => { if (!p || !p.injured_until) return null; const d = p.injured_until instanceof Date ? p.injured_until.toISOString().slice(0, 10) : String(p.injured_until).slice(0, 10); return d >= madridToday() ? d : null; };
 /** Clasificación actual + nº de partidos de cada jugador (para «provisional»). */
 async function standings(sql = db()) {
-  const [S, players, ms] = await Promise.all([
+  const [S, players, ms, free] = await Promise.all([
     season(sql),
     sql`select id, full_name, username, level, photo_v, attrs, start_level, hand, backhand, birth_date, nationality, injured_until::text as injured_until from players where active`,
     sql`select id, p1, p2, winner, master_id, p1_pts, p2_pts from matches where status = 'confirmed'`,
+    // Altas desde el 17 dic: sus primeros FREE_MATCHES retos (pendientes, aceptados o jugados) pueden ser contra cualquiera
+    sql`select p.id from players p where p.active and p.created_at >= ${FREE_FROM}::date
+        and (select count(*) from challenges c where (c.challenger = p.id or c.challenged = p.id)
+             and c.status in ('pending','accepted','done')) < ${FREE_MATCHES}`,
   ]);
   const count = {};
   for (const m of ms) { count[m.p1] = (count[m.p1] || 0) + 1; count[m.p2] = (count[m.p2] || 0) + 1; }
@@ -203,7 +207,7 @@ async function standings(sql = db()) {
   [...st.qualified, ...st.others]
     .sort((a, b) => b.pts - a.pts || b.won - a.won || (a.pos ?? 999) - (b.pos ?? 999) || Number(b.level) - Number(a.level))
     .forEach((r, i) => { r.ppos = i + 1; r.pzone = R.zoneOf(i); });
-  return { S, ...st, count, played: ms.filter((m) => !m.master_id).length };
+  return { S, ...st, count, played: ms.filter((m) => !m.master_id).length, free: new Set(free.map((r) => r.id)) };
 }
 const posMap = (st) => Object.fromEntries(st.qualified.map((r) => [r.id, r.pos]));
 
@@ -221,7 +225,10 @@ function stakes(me, meCount, rv, rvCount, S) {
 const stakesLine = (s) => `Ganando 2-0: ${signed(s.win)} nivel · +${s.ptsWin} pts (2-1: +${s.ptsWin3}). Perdiendo 0-2: ${signed(s.loss)} nivel · +${s.ptsLoss} pt (1-2: +${s.ptsLoss3}).`;
 
 /** Desde el 17 dic (día 29): solo a tu grupo y al de justo encima; el Oro, a su grupo y al Plata. Devuelve null si se puede. */
+// Nuevos (alta desde el 17 dic): sus primeros 5 partidos, contra quien quieran (llegan con desventaja)
+const FREE_FROM = '2026-12-17', FREE_MATCHES = 5;
 function bandBlock(st, S, aId, bId) {
+  if (st.free && st.free.has(aId)) return null;
   const day = Math.round((new Date(madridToday()) - new Date(S.starts_on)) / 864e5) + 1;
   if (S.phase !== 'regular' || day < R.BAND_RULE_DAY) return null;
   // Mismo orden que se ve en la clasificación («si acabara hoy»), para que los grupos coincidan con lo que ve el jugador
@@ -237,6 +244,7 @@ function bandBlock(st, S, aId, bId) {
 // Partido abierto: decide quien lo publica. Solo pueden apuntarse los de su grupo y los del grupo de justo encima
 // (Oro: Oro y Plata · Plata: Plata y Oro · Bronce: Bronce y Plata · Challenger: Challenger y Bronce)
 function openBlock(st, S, joinerId, authorId) {
+  if (st.free && st.free.has(joinerId)) return null;
   const day = Math.round((new Date(madridToday()) - new Date(S.starts_on)) / 864e5) + 1;
   if (S.phase !== 'regular' || day < R.BAND_RULE_DAY) return null;
   const order = [...st.qualified, ...st.others].sort((x, y) => (x.ppos ?? 999) - (y.ppos ?? 999)).map((r) => r.id);
