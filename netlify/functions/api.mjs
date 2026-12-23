@@ -228,7 +228,7 @@ const stakesLine = (s) => `Ganando 2-0: ${signed(s.win)} nivel · +${s.ptsWin} p
 // Nuevos (alta desde el 17 dic): sus primeros 5 partidos, contra quien quieran (llegan con desventaja)
 const FREE_FROM = '2026-12-17', FREE_MATCHES = 5;
 function bandBlock(st, S, aId, bId) {
-  if (st.free && st.free.has(aId)) return null;
+  if (st.free && (st.free.has(aId) || st.free.has(bId))) return null;   // en ambas direcciones
   const day = Math.round((new Date(madridToday()) - new Date(S.starts_on)) / 864e5) + 1;
   if (S.phase !== 'regular' || day < R.BAND_RULE_DAY) return null;
   // Mismo orden que se ve en la clasificación («si acabara hoy»), para que los grupos coincidan con lo que ve el jugador
@@ -244,7 +244,7 @@ function bandBlock(st, S, aId, bId) {
 // Partido abierto: decide quien lo publica. Solo pueden apuntarse los de su grupo y los del grupo de justo encima
 // (Oro: Oro y Plata · Plata: Plata y Oro · Bronce: Bronce y Plata · Challenger: Challenger y Bronce)
 function openBlock(st, S, joinerId, authorId) {
-  if (st.free && st.free.has(joinerId)) return null;
+  if (st.free && (st.free.has(joinerId) || st.free.has(authorId))) return null;
   const day = Math.round((new Date(madridToday()) - new Date(S.starts_on)) / 864e5) + 1;
   if (S.phase !== 'regular' || day < R.BAND_RULE_DAY) return null;
   const order = [...st.qualified, ...st.others].sort((x, y) => (x.ppos ?? 999) - (y.ppos ?? 999)).map((r) => r.id);
