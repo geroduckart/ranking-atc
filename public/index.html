@@ -761,6 +761,7 @@ const S = { token: null, me: null, season: null, todo: 0, cache: {}, signup: nul
 /* ── Idioma: español o inglés. La app está escrita en español y se traduce al pintar. ── */
 /*I18N-START*/
 const EN = {/*DICT*/
+  "¿Ya lo habéis jugado? Poner resultado": "Already played it? Enter the result",
   "Tu disponibilidad ya la ven todos.": "Everyone can already see your availability.",
   "Tus # disponibilidades ya las ven todos.": "Everyone can already see your $1 availability posts.",
   "Cuando alguien más publique, aparecerá aquí.": "When someone else posts, it will show up here.",
@@ -3518,7 +3519,7 @@ function paintRetos(d, o) {
     ...M.filter((n) => n.match && (n.match.status === 'disputed' || n.match.iReported)).map((n) => masterCard(n, `<p class="hint" style="margin-top:8px">${n.match.status === 'disputed' ? 'Resultado en revisión por el club.' : `Has puesto ${esc(n.match.score)}. Falta que lo confirme tu rival.`}</p>`)),
     ...waiting.map((c) => card(c, `<p class="ctl-row"><span class="wait">Esperando respuesta</span>${c.iAmChallenger ? `<span aria-hidden="true">·</span><button type="button" class="linkbtn" data-cancel="${c.id}" data-st="pending" data-rival="${esc(first(c.rival.name))}">Cancelar reto</button>` : ''}</p>`)),
   ].join(''));
-  html += sec('Partidos programados', scheduled.map((c) => card(c, cancelLink(c))).join(''));
+  html += sec('Partidos programados', scheduled.map((c) => card(c, `${c.canEarly ? `<p class="ctl-row"><a class="linkbtn" href="#/resultado/${c.id}">¿Ya lo habéis jugado? Poner resultado</a></p>` : ''}${cancelLink(c)}`)).join(''));
   html += infoBoxHTML();
   html += sec('Historial', past.map((c) => {
     const m = c.match;
@@ -3965,7 +3966,7 @@ async function screenResult(kind, id) {
   let rival, title;
   try {
     const d = await api('GET', 'retos');
-    if (kind === 'c') { const c = d.challenges.find((x) => x.id === Number(id)); if (!c || !c.canReport) throw new Error('Este partido no está pendiente de resultado.'); rival = c.rival; title = cap(fmtWhen(c.play_at)); }
+    if (kind === 'c') { const c = d.challenges.find((x) => x.id === Number(id)); if (!c || !(c.canReport || c.canEarly)) throw new Error('Este partido no está pendiente de resultado.'); rival = c.rival; title = cap(fmtWhen(c.play_at)); }
     else { const n = d.masters.find((x) => x.id === Number(id)); if (!n || n.match) throw new Error('Este partido no está pendiente de resultado.'); rival = n.rival; title = `${ZONES[n.tier][0]} · ${n.round}`; }
   } catch (e) { return errorScreen(e, 'retos'); }
   render(`<main class="screen">
@@ -4595,7 +4596,7 @@ function paintAdmin() {
     for (const c of sched) (byDay[c.play_at.slice(0, 10)] ||= []).push(c);
     const mrow = (c, sub) => `<div class="box" style="padding:12px 14px"><div class="row-between"><div style="min-width:0"><b style="font-size:15px">${esc(c.n1)} <span style="color:var(--muted);font-weight:500">vs</span> ${esc(c.n2)}</b>
       <div class="when">${sub}</div></div><span class="badge" style="flex:none">${c.play_at.slice(11, 16)}</span></div>
-      <div style="display:flex;gap:14px;margin-top:8px">${c.e1 ? `<a class="link orange" href="https://wa.me/${esc(String(c.e1).replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp a ${esc(first(c.n1))}</a>` : ''}${c.e2 ? `<a class="link orange" href="https://wa.me/${esc(String(c.e2).replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp a ${esc(first(c.n2))}</a>` : ''}${!c.match_status ? `<button type="button" class="link" style="margin-left:auto;color:var(--bad)" data-adcancel="${c.id}" data-n="${esc(c.n1)} vs ${esc(c.n2)}">Cancelar</button>` : ''}</div></div>`;
+      <div style="display:flex;gap:14px;margin-top:8px">${c.e1 ? `<a class="link orange" href="https://wa.me/${esc(String(c.e1).replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp a ${esc(first(c.n1))}</a>` : ''}${c.e2 ? `<a class="link orange" href="https://wa.me/${esc(String(c.e2).replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp a ${esc(first(c.n2))}</a>` : ''}${!c.match_status ? `<button type="button" class="link" style="margin-left:auto" data-adresult="${c.id}" data-n1="${esc(c.n1)}" data-n2="${esc(c.n2)}">Poner resultado</button><button type="button" class="link" style="color:var(--bad)" data-adcancel="${c.id}" data-n="${esc(c.n1)} vs ${esc(c.n2)}">Cancelar</button>` : ''}</div></div>`;
     const W = d.wa || { ok: 0, fail: 0, fails: [] };
     const bDays = d.backupAt ? Math.floor((Date.now() - Date.parse(d.backupAt)) / 864e5) : null;
     const tplName = { reto_recibido: 'Reto recibido', nueva_hora: 'Nueva hora', partido_confirmado: 'Partido confirmado', partido_aceptado: 'Partido aceptado', reto_aceptado: 'Reto aceptado', aviso_nueva_hora: 'Nueva hora', recordatorio_partido: 'Recordatorio', cuadro_publicado: 'Cuadro publicado', animo_jugar: 'Empujón', rivales_semana: 'Rivales de la semana', partido_cancelado: 'Partido cancelado' };
@@ -4755,6 +4756,25 @@ function paintAdmin() {
         await sheet(`<h2>${esc(r.challenge.n1)} vs ${esc(r.challenge.n2)}</h2><p>${cap(fmtWhen(r.challenge.play_at))}</p>
           <div class="admchat">${r.messages.length ? r.messages.map((m) => `<div><b>${esc(m.who || 'Aviso')}</b> <span class="when">${fmtWhen(String(new Date(m.at).toLocaleString('sv-SE', { timeZone: 'Europe/Madrid' })).slice(0, 16))}</span><p>${esc(m.body)}</p></div>`).join('') : '<p class="hint">Sin mensajes.</p>'}</div>
           <div class="btns" style="margin-top:14px"><button class="btn ghost" data-close="no">Cerrar</button></div>`);
+        return;
+      }
+      if (b.dataset.adresult) {
+        const n1 = b.dataset.n1, n2 = b.dataset.n2;
+        sheet(`<h2>Poner resultado</h2><p class="hint" style="text-align:left;margin-top:6px">Queda confirmado al momento y cuenta para el ranking. Úsalo solo en caso de emergencia.</p>
+          <div class="setrow" style="grid-template-columns:1fr 18px 1fr;margin-top:14px"><span class="label" style="text-align:center">${esc(first(n1))}</span><span></span><span class="label" style="text-align:center">${esc(first(n2))}</span></div>
+          ${[0, 1, 2].map((i) => `<div class="setrow" style="grid-template-columns:1fr 18px 1fr;margin-top:6px"><input class="input" style="height:46px;font-size:18px;text-align:center" inputmode="numeric" data-s="${i}" data-i="0" placeholder="${i === 2 ? 'Super TB' : ''}"><span style="text-align:center">–</span><input class="input" style="height:46px;font-size:18px;text-align:center" inputmode="numeric" data-s="${i}" data-i="1"></div>`).join('')}
+          <div class="err hidden" id="are" style="margin-top:10px"></div>
+          <div class="btns" style="margin-top:14px"><button class="btn ghost" data-close="no">Cancelar</button><button class="btn" id="arg">Guardar y confirmar</button></div>`, (sh, close) => {
+          const go = sh.querySelector('#arg');
+          go.addEventListener('click', () => busy(go, async () => {
+            try {
+              const sets = [0, 1, 2].map((i) => [0, 1].map((j) => sh.querySelector(`[data-s="${i}"][data-i="${j}"]`).value.trim()))
+                .filter((x) => x[0] !== '' || x[1] !== '');
+              await api('POST', `admin/challenge/${b.dataset.adresult}/result`, { sets });
+              close(true); toast('Resultado guardado y confirmado.', true); screenAdmin();
+            } catch (err) { setErr(sh.querySelector('#are'), err.message); }
+          }));
+        });
         return;
       }
       if (b.dataset.adcancel) {

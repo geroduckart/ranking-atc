@@ -793,6 +793,8 @@ on('GET', 'retos', async ({ req }) => {
         cancels: c.rival_cancels, flaky: flaky(c.rival_cancels, c.rival_played) },
       iAmChallenger, myTurn: c.status === 'pending' && c.proposed_by !== me.id,
       canReport: c.status === 'accepted' && c.play_at.slice(0, 10) <= today && !c.match_id && S.phase === 'regular',
+      // Partido programado más adelante que ya se ha jugado antes (p. ej. adelantado a un día que la app no deja elegir)
+      canEarly: c.status === 'accepted' && c.play_at.slice(0, 10) > today && !c.match_id && S.phase === 'regular',
       match: c.match_id ? { id: Number(c.match_id), status: c.match_status, score: R.fmtSets(c.match_sets, !iAmChallenger),
         iReported: c.match_reporter === me.id, iWon: c.match_winner === me.id,
         delta: (c.match_p1 === me.id ? (c.match_p1a != null && c.match_p1b != null ? Number(c.match_p1a) - Number(c.match_p1b) : null)
@@ -1090,6 +1092,31 @@ on('POST', 'challenge/:id/postpone/answer', async ({ req, params, body }) => {
   return res;
 });
 
+// Emergencia: el club pone el resultado de un reto (aceptado o pendiente) y queda confirmado al momento.
+// Marcador con el retador primero. Vale aunque la fecha del partido no haya llegado.
+on('POST', 'admin/challenge/:id/result', async ({ req, params, body, out }) => {
+  await auth(req, { admin: true });
+  const sql = db();
+  const id = checkNum(params[0]);
+  const sets = (Array.isArray(body.sets) ? body.sets : []).filter((x) => Array.isArray(x) && x.some((v) => v !== '' && v != null)).map((x) => x.map(Number));
+  const chk = R.checkSets(sets);
+  if (!chk.ok) fail(chk.error);
+  await sql.begin(async (tx) => {
+    const [c] = await tx`select *, play_at::text as play_at from challenges where id = ${id} for update`;
+    if (!c) fail('Reto no encontrado.', 404);
+    if (!['pending', 'accepted'].includes(c.status)) fail('Este reto ya está cerrado.');
+    const [ex] = await tx`select id from matches where challenge_id = ${id} and status in ('pending','confirmed','disputed')`;
+    if (ex) fail('Este partido ya tiene un resultado: corrígelo en la pestaña Resultados.');
+    if (c.status === 'pending') await tx`update challenges set status = 'accepted', updated_at = now() where id = ${id}`;
+    const day = c.play_at.slice(0, 10) > madridToday() ? madridToday() : c.play_at.slice(0, 10);
+    const [m] = await tx`insert into matches (challenge_id, p1, p2, sets, winner, reported_by, token, played_on)
+      values (${id}, ${c.challenger}, ${c.challenged}, ${tx.json(sets)}, ${chk.winner === 0 ? c.challenger : c.challenged}, null,
+              ${randomToken()}, ${day}) returning *`;
+    await confirmMatch(tx, m, out);
+  });
+  return { ok: true };
+});
+
 on('POST', 'admin/challenge/:id/cancel', async ({ req, params, out }) => {
   const me = await auth(req, { admin: true });
   return cancelChallenge(db(), checkNum(params[0]), me, { admin: true }, out);
@@ -1117,13 +1144,12 @@ on('POST', 'challenge/:id/result', async ({ req, params, body, out }) => {
     const [c] = await tx`select *, play_at::text as play_at from challenges where id = ${id} for update`;
     if (!c || (c.challenger !== me.id && c.challenged !== me.id)) fail('Reto no encontrado.', 404);
     if (c.status !== 'accepted') fail('Solo se puede poner el resultado de un reto aceptado.');
-    if (c.play_at.slice(0, 10) > madridToday()) fail('Este partido todavía no se ha jugado.');
     const [ex] = await tx`select id from matches where challenge_id = ${id} and status in ('pending','confirmed','disputed')`;
     if (ex) fail('Este partido ya tiene un resultado. Si no es correcto, márcalo como «No estoy de acuerdo».');
     const { sets, winnerIdx } = setsFromMine(body.sets, me.id === c.challenger);
     const [m] = await tx`insert into matches (challenge_id, p1, p2, sets, winner, reported_by, token, played_on)
       values (${id}, ${c.challenger}, ${c.challenged}, ${tx.json(sets)}, ${winnerIdx === 0 ? c.challenger : c.challenged}, ${me.id},
-              ${randomToken()}, ${c.play_at.slice(0, 10)}) returning *`;
+              ${randomToken()}, ${c.play_at.slice(0, 10) > madridToday() ? madridToday() : c.play_at.slice(0, 10)}) returning *`;
     created = m;
   });
   const other = (await playersById(sql, [created.p1 === me.id ? created.p2 : created.p1]));
