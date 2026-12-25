@@ -623,7 +623,7 @@ on('GET', 'player/:id', async ({ req, params }) => {
     // Solo hay etiquetas buenas, así que se muestran desde la primera valoración (las 3 más votadas)
     if (fb[0] && fb[0].n >= 1) badges = FB_TAGS.map((t) => [t, fb[0][t]]).filter(([, n]) => n >= 1).sort((a, b) => b[1] - a[1]).slice(0, 3);
   } catch (e) {}
-  const cancels = await cancelsOf(sql, id, st.S);
+  const { late: cancels, total: cancelsTotal } = await cancelsOf(sql, id, st.S);
   const row = [...st.qualified, ...st.others].find((r) => r.id === id) || { pts: 0, pj: 0, won: 0, pos: null, zone: null, ppos: null, pzone: null, missing: st.S.min_matches };
   const out = {
     player: {
@@ -632,7 +632,7 @@ on('GET', 'player/:id', async ({ req, params }) => {
       photo_v: p.photo_v, ageTag: R.ageTag(ageOf(p)), since: String(p.created_at.toISOString?.() || p.created_at).slice(0, 10),
       pos: row.pos, zone: row.zone, ppos: row.ppos ?? null, pzone: row.pzone ?? null, pts: row.pts, pj: row.pj, won: row.won, missing: row.missing ?? 0,
       provisional: (st.count[id] || 0) < R.PROV_MATCHES, matches_total: st.count[id] || 0, injured: injuredUntil(p), nat: natOf(p), badges,
-      cancels, flaky: flaky(cancels, st.count[id] || 0), reliable: cancels === 0 && (st.count[id] || 0) >= 3,
+      cancels, flaky: flaky(cancels, st.count[id] || 0), reliable: cancelsTotal === 0 && (st.count[id] || 0) >= 3,
     },
     recent: recent.map((m) => {
       const mine = m.p1 === id;
@@ -772,7 +772,8 @@ on('GET', 'retos', async ({ req }) => {
       (select h.sender is null from chat h where h.challenge_id = c.id order by h.id desc limit 1) as last_sys,
       exists (select 1 from match_feedback f join matches mm on mm.id = f.match_id where mm.challenge_id = c.id and f.rater = ${uid}) as fb_done,
       (select count(*) from challenges x where x.cancelled_by = (case when c.challenger = ${uid} then c.challenged else c.challenger end)
-         and x.play_at >= (select starts_on from season limit 1))::int as rival_cancels,
+         and x.play_at >= (select starts_on from season limit 1)
+         and (x.walkover or x.play_at - (x.updated_at at time zone 'Europe/Madrid') < interval '6 hours'))::int as rival_cancels,
       (select count(*) from matches x where x.status = 'confirmed' and x.master_id is null and x.played_on >= (select starts_on from season limit 1)
          and (case when c.challenger = ${uid} then c.challenged else c.challenger end) in (x.p1, x.p2))::int as rival_played, b.full_name as challenged_name, a.photo_v as challenger_pv, b.photo_v as challenged_pv,
       m.id as match_id, m.status as match_status, m.sets as match_sets, m.reported_by as match_reporter, m.winner as match_winner,
@@ -991,12 +992,18 @@ async function sysChat(tx, chId, text, actorId = null) {
     seen_b = case when challenged = ${actorId} then now() else seen_b end where id = ${chId}`;
 }
 
-/** «Cancela a menudo»: 3 o más partidos aceptados cancelados por él, o 2 si ha jugado poco (no más del doble). */
+/** «Cancela a menudo»: solo cuentan las cancelaciones con menos de 6 horas de antelación
+    (cancelar con 12 o 24 horas no cuenta). 3 o más, o 2 si ha jugado poco (no más del doble). */
 const flaky = (cancels, played) => cancels >= 3 || (cancels >= 2 && cancels * 2 >= played);
-/** Partidos aceptados que ha cancelado esta temporada (0 si aún no existe la columna). */
+/** Cancelaciones esta temporada: late = con menos de 6 h (walkover, o updated_at a menos de 6 h
+    del partido en las cancelaciones antiguas); total = todas, para la insignia «Nunca cancela». */
 async function cancelsOf(sql, id, S) {
-  try { const [r] = await sql`select count(*)::int as n from challenges where cancelled_by = ${id} and play_at >= ${String(S.starts_on)}::date`; return r.n; }
-  catch (e) { return 0; }
+  try {
+    const [r] = await sql`select count(*)::int as total,
+      count(*) filter (where walkover or play_at - (updated_at at time zone 'Europe/Madrid') < interval '6 hours')::int as late
+      from challenges where cancelled_by = ${id} and play_at >= ${String(S.starts_on)}::date`;
+    return { late: r.late, total: r.total };
+  } catch (e) { return { late: 0, total: 0 }; }
 }
 
 async function cancelChallenge(sql, id, me, { admin = false, acceptLoss = false } = {}, out) {

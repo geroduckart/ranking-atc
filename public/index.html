@@ -1733,9 +1733,9 @@ const EN = {/*DICT*/
   "La clasificación ya te enseña en qué Máster estarías si la temporada acabara hoy. Si al final no llegas a 5 partidos, te quedas fuera y sube el siguiente.": "The standings already show which Masters you'd be in if the season ended today. If you don't reach 5 matches by the end, you're out and the next player moves up.",
   "Nunca cancela": "Never cancels",
   "Ha jugado todos sus partidos sin cancelar ninguno": "Has played all their matches without cancelling any",
-  "Si cancelas a menudo, tu perfil lo muestra.": "If you cancel often, your profile shows it.",
+  "Si cancelas a menudo con menos de 6 horas, tu perfil lo muestra.": "If you often cancel with less than 6 hours' notice, your profile shows it.",
   "Partidos aceptados que ha cancelado esta temporada": "Accepted matches cancelled this season",
-  "* ha cancelado # partidos esta temporada.": "$1 has cancelled $2 matches this season.",
+  "* ha cancelado # partidos con menos de 6 horas esta temporada.": "$1 has cancelled $2 matches with less than 6 hours' notice this season.",
   "Actividad:": "Activity:",
   "el club ve cuándo entraste por última vez y cuántos días has entrado, solo para organizar la liga. Los demás jugadores no lo ven.": "the club can see when you last opened the app and on how many days, only to run the league. Other players can't see it.",
   "Desde el día 30, punto extra si ganas a alguien 5 o más niveles por encima.": "From day 30, an extra point if you beat someone 5+ levels above you.",
@@ -3275,7 +3275,7 @@ function paintPlayer(d, own, o) {
       ${own ? `<span class="pill light">@${esc(p.username)}</span>` : ''}
       ${p.injured ? `<span class="pill injpill">${I.bandage}Lesionado</span>` : ''}
     </div>
-    ${(p.badges && p.badges.length) || p.flaky || p.reliable ? `<div class="fbadges" aria-label="Lo que dicen sus rivales">${p.flaky ? `<span class="warn" title="Partidos aceptados que ha cancelado esta temporada"><span aria-hidden="true">⚠️</span>Cancela a menudo<b>×${p.cancels}</b></span>` : ''}${p.reliable ? `<span class="good" title="Ha jugado todos sus partidos sin cancelar ninguno"><span aria-hidden="true">✅</span>Nunca cancela</span>` : ''}${(p.badges || []).map(([k, n]) => `<span title="${esc(FB[k][1])}"><span aria-hidden="true">${FB[k][0]}</span>${esc(FB[k][1])}<b>×${n}</b></span>`).join('')}</div>` : ''}
+    ${(p.badges && p.badges.length) || p.flaky || p.reliable ? `<div class="fbadges" aria-label="Lo que dicen sus rivales">${p.flaky ? `<span class="warn" title="Partidos aceptados que ha cancelado con menos de 6 horas de antelación esta temporada"><span aria-hidden="true">⚠️</span>Cancela a menudo<b>×${p.cancels}</b></span>` : ''}${p.reliable ? `<span class="good" title="Ha jugado todos sus partidos sin cancelar ninguno"><span aria-hidden="true">✅</span>Nunca cancela</span>` : ''}${(p.badges || []).map(([k, n]) => `<span title="${esc(FB[k][1])}"><span aria-hidden="true">${FB[k][0]}</span>${esc(FB[k][1])}<b>×${n}</b></span>`).join('')}</div>` : ''}
     ${!own && d.vs ? `<p style="margin:10px 0 0;text-align:center"><button type="button" class="linkbtn subtle" id="rep-p">Avisar al club sobre este jugador</button></p>` : ''}
     ${own && !S.me.card_locked ? `<a class="btn block ghost" style="margin-top:14px" href="#/carta">Editar mi tarjeta</a>` : ''}
     ${own ? (p.injured ? `<div class="injbox"><span class="ic">${I.bandage}</span><div><b>Lesionado hasta el ${fmtWhen(p.injured)}</b><span>Nadie puede retarte hasta entonces.</span></div>
@@ -3518,7 +3518,7 @@ function paintRetos(d, o) {
       <span style="min-width:0"><b style="display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.rival.name)}</b><span class="when">${c.options ? `${c.options.length} horas para elegir` : cap(fmtWhen(c.play_at))}</span></span></a>${chatHTML(c)}</div>${pillsHTML(c)}${chatPrev(c)}${c.status === 'pending' && isClosedDay(c.play_at) ? `<p class="closed-note">${I.lock}<span>${c.myTurn ? 'Ese día el club está cerrado: propón otra hora.' : 'Ese día el club está cerrado: tu rival tendrá que proponer otra hora.'}</span></p>` : ''}${inner}</div>`;
   let html = '';
   const sec = (title, items) => items ? `<div class="sec"><span class="label">${title}</span>${items}</div>` : '';
-  html += sec('Te toca responder', respond.map((c) => card(c, `${c.rival.flaky ? `<p class="flaky-note"><span aria-hidden="true">⚠️ </span>${esc(T(`${first(c.rival.name)} ha cancelado ${c.rival.cancels} partidos esta temporada.`))}</p>` : ''}
+  html += sec('Te toca responder', respond.map((c) => card(c, `${c.rival.flaky ? `<p class="flaky-note"><span aria-hidden="true">⚠️ </span>${esc(T(`${first(c.rival.name)} ha cancelado ${c.rival.cancels} partidos con menos de 6 horas esta temporada.`))}</p>` : ''}
     ${c.options ? `<p class="hint" style="margin:10px 2px 0;text-align:left">Te propone ${c.options.length} horas. Toca la que te vaya bien:</p><div class="pick-at">${c.options.filter((o) => !isClosedDay(o) && o > madridNow()).map((o) => `<button class="btn sm ghost" data-act="accept" data-id="${c.id}" data-at="${o}"><span>${(({ top, bottom }) => `${top} ${bottom}`)(dayChip(o.slice(0, 10)))} · ${o.slice(11, 16)}</span><span>Acepto</span></button>`).join('')}</div>` : ''}
     <div class="btns">${c.options ? `<a class="btn sm ghost" href="#/reto/${c.id}">Otra hora</a>` : isClosedDay(c.play_at) ? `<a class="btn sm" href="#/reto/${c.id}">Otra hora</a>` : `<button class="btn sm" data-act="accept" data-id="${c.id}">Acepto</button><a class="btn sm ghost" href="#/reto/${c.id}">Otra hora</a>`}<button class="btn sm ghost" data-act="reject" data-id="${c.id}" data-ch="${c.iAmChallenger ? 1 : 0}">No puedo</button></div>`)).join(''));
   html += sec('Resultados por confirmar', [
@@ -4469,7 +4469,7 @@ function screenHow() {
       <li><b>Al retar eliges si llevas tú las bolas o reservas la pista;</b> a tu rival le toca lo otro. La pista se reserva en el club, como siempre.</li>
       <li><b>Cada partido tiene su chat</b> para quedar entre los dos.</li>
       <li><b>Posponer:</b> por mal tiempo o de mutuo acuerdo, uno propone otra fecha y, si el otro acepta, se mueve sin penalización.</li>
-      <li><b>Cancelar:</b> cualquiera de los dos puede cancelar un partido aceptado. Con más de 6 horas de antelación, no pasa nada. <b>Con menos de 6 horas, quien cancela pierde 6-0 6-0.</b> Si cancelas a menudo, tu perfil lo muestra.</li>
+      <li><b>Cancelar:</b> cualquiera de los dos puede cancelar un partido aceptado. Con más de 6 horas de antelación, no pasa nada. <b>Con menos de 6 horas, quien cancela pierde 6-0 6-0.</b> Si cancelas a menudo con menos de 6 horas, tu perfil lo muestra.</li>
     </ul></div>
 
     <h2>2. Después del partido, apuntáis el resultado</h2>
