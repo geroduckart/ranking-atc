@@ -6,6 +6,13 @@
 [build.environment]
   NODE_VERSION = "20"
 
+# Solo en Deploy Previews: las variables de la API (DATABASE_URL/SESSION_SECRET)
+# están en contexto producción, así que la función del preview devuelve 500.
+# Para poder entrar y ver el preview, su /api/* se proxifica a producción.
+# En producción no hay comando ni _redirects: la API propia manda.
+[context.deploy-preview]
+  command = "printf '/api/*  https://atcranking.netlify.app/api/:splat  200!\n' > public/_redirects"
+
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
