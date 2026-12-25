@@ -58,7 +58,7 @@ button{cursor:pointer}
 a{color:var(--orange);text-decoration:none}
 img{display:block}
 #app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative}
-.screen{animation:screenIn 160ms ease-out both;padding:calc(12px + var(--sat)) 18px calc(var(--navb) + 110px);}
+.screen{animation:screenIn 160ms ease-out both;padding:calc(12px + var(--sat)) 18px calc(var(--navb) + 148px);}
 .screen.nonav{padding-bottom:calc(32px + var(--sab))}
 @keyframes screenIn{from{opacity:0}to{opacity:1}}
 .hidden{display:none!important}
@@ -349,8 +349,8 @@ h1.h{margin:16px 0 0;font-size:30px;line-height:1.05;font-weight:700;letter-spac
 /* La pastilla es una pieza aparte que solo se mueve con transform: va por la tarjeta gráfica y no se traba aunque la pantalla esté cargando. */
 .nav-ind{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:var(--orange);pointer-events:none;
   box-shadow:0 4px 12px rgba(227,91,42,.28);will-change:transform;transition:opacity 200ms ease}
-.nav a[aria-current] .dot{background:#fff;color:var(--orange)}
-.nav .dot{position:absolute;top:3px;font-size:10.5px!important;left:calc(50% + 5px);min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:var(--orange);color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--navy)}
+.nav a[aria-current] .dot{background:#fff;color:var(--orange);border-color:var(--orange)}
+.nav .dot{position:absolute;top:1px;font-size:10.5px!important;left:calc(50% + 7px);min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--orange);color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 8px rgba(11,27,51,.28)}
 
 /* Login */
 .login{min-height:100vh;min-height:100dvh;padding:calc(48px + var(--sat)) 26px calc(28px + var(--sab));display:flex;flex-direction:column;align-items:center;position:relative;overflow:hidden}
@@ -672,6 +672,7 @@ details.adm summary::-webkit-details-marker{display:none}
 .sugg-t{display:flex;flex-direction:column;min-width:0;line-height:1.15}
 .sugg-t b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sugg-t span{font-size:11px;font-weight:700;color:var(--muted)}
+.sugg-t .sugg-go{color:var(--orange);font-weight:800}
 .perks-k{display:block;margin:0 4px 6px;font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--orange)}
 .promo-line{margin:12px 6px 0;font-size:12.5px;line-height:1.4;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .promo-line::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--orange);margin-right:7px;vertical-align:middle}
@@ -1918,6 +1919,15 @@ const EN = {/*DICT*/
   "Las notificaciones aún no están activadas en el club. Prueba más tarde.": "Notifications aren't set up yet. Try again later.",
   "Sin permiso no podemos avisarte. Puedes cambiarlo en los ajustes del móvil.": "Without permission we can't notify you. You can change it in your phone settings.",
   "Rivales para ti": "Opponents for you",
+  "Retar ›": "Challenge ›",
+  "Últimos 30 días": "Last 30 days",
+  "Más partidos": "Most matches",
+  "Invicto": "Unbeaten",
+  "Mejor subida": "Biggest rise",
+  "partidos": "matches",
+  "sin perder": "unbeaten",
+  "# partidos": "$1 matches",
+  "# sin perder": "$1 unbeaten",
   "Retar": "Challenge",
   "Activa las notificaciones": "Turn on notifications",
   "Entérate al momento cuando te reten.": "Know instantly when someone challenges you.",
@@ -2050,7 +2060,11 @@ function i18nCore(c, depth = 0) {
     const m = c.match(re);
     if (m) return v.replace(/\$(\d)/g, (_, i) => { const g = m[+i] ?? ''; return i18nIsNum(g) ? g.replace(/(\d),(\d)/, '$1.$2') : i18nCore(g, depth + 1); });
   }
-  return i18nDates(c);
+  return i18nDates(c)
+    .replace(/^Mañana\b/, 'Tomorrow').replace(/^Hoy\b/, 'Today')
+    .replace(/^Nueva fecha:/, 'New date:')
+    .replace(/Falta que (.+?) la acepte\./, 'Waiting for $1 to accept.')
+    .replace(/Falta que (.+?) lo confirme\./, 'Waiting for $1 to confirm it.');
 }
 /** Traduce un texto (respeta los espacios de los extremos). */
 function tr(s, lang = 'en') {
@@ -3132,7 +3146,7 @@ async function screenRanking() {
     const lupa = rankQuery || !document.getElementById('rs')?.classList.contains('hidden') ? '' : `<button type="button" class="rs-open" id="qo" aria-label="Buscar jugador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>`;
     if (sv.phase === 'masters') html += `<a class="box navy row-between" href="#/masters" style="margin-top:14px;color:#fff"><span><b>Másters en juego</b><br><span style="font-size:13px;opacity:.8">Mira los cuadros y tu próximo partido</span></span>${I.trophy}</a>`;
     const anyone = sv.phase === 'regular' && (sv.day || 0) < BAND_FROM_DAY ? `Reta a cualquiera hasta el ${dm(addDays(String(sv.starts_on), BAND_FROM_DAY - 2))}` : '';
-    if (!q && d.suggest && d.suggest.length) tops += `<section class="sugg" aria-label="Rivales para ti"><div class="sugg-h"><span class="perks-k">Rivales para ti</span>${anyone ? `<span class="sugg-n">${I.bolt}${anyone}</span>` : ''}</div><div class="sugg-g">${d.suggest.map((r) => `<a class="sugg-c" href="#/retar/${r.id}">${avatar(r, 'sm')}<span class="sugg-t"><b>${esc(first(r.full_name))}</b><span>Nivel ${lvl(r.level)}</span></span></a>`).join('')}</div></section>`;
+    if (!q && d.suggest && d.suggest.length) tops += `<section class="sugg" aria-label="Rivales para ti"><div class="sugg-h"><span class="perks-k">Rivales para ti</span>${anyone ? `<span class="sugg-n">${I.bolt}${anyone}</span>` : ''}</div><div class="sugg-g">${d.suggest.map((r) => `<a class="sugg-c" href="#/retar/${r.id}">${avatar(r, 'sm')}<span class="sugg-t"><b>${esc(first(r.full_name))}</b><span>Nivel ${lvl(r.level)}</span><span class="sugg-go">Retar ›</span></span></a>`).join('')}</div></section>`;
     else if (anyone && !q) tops += `<p class="sugg-n solo">${I.bolt}${anyone}</p>`;
     if (rankTab === 'puntos' && sv.phase === 'regular') {
       // Si la temporada acabara hoy: todos por puntos, cada uno en su Máster
@@ -3521,7 +3535,7 @@ function paintRetos(d, o) {
     ...M.filter((n) => n.match && (n.match.status === 'disputed' || n.match.iReported)).map((n) => masterCard(n, `<p class="hint" style="margin-top:8px">${n.match.status === 'disputed' ? 'Resultado en revisión por el club.' : `Has puesto ${esc(n.match.score)}. Falta que lo confirme tu rival.`}</p>`)),
     ...waiting.map((c) => card(c, `<p class="ctl-row"><span class="wait">Esperando respuesta</span>${c.iAmChallenger ? `<span aria-hidden="true">·</span><button type="button" class="linkbtn" data-cancel="${c.id}" data-st="pending" data-rival="${esc(first(c.rival.name))}">Cancelar reto</button>` : ''}</p>`)),
   ].join(''));
-  html += sec('Partidos programados', scheduled.map((c) => card(c, `${c.canEarly ? `<p class="ctl-row"><a class="linkbtn" href="#/resultado/${c.id}">¿Ya lo habéis jugado? Poner resultado</a></p>` : ''}${cancelLink(c)}`)).join(''));
+  html += sec('Partidos programados', scheduled.map((c) => card(c, `${c.canEarly ? `<div class="btns"><a class="btn sm" href="#/resultado/${c.id}">¿Ya lo habéis jugado? Poner resultado</a></div>` : ''}${cancelLink(c)}`)).join(''));
   html += infoBoxHTML();
   html += sec('Historial', past.map((c) => {
     const m = c.match;
@@ -3556,6 +3570,7 @@ function dutyHTML(c, bare = false) {
 /* Último mensaje del chat y botón para abrirlo */
 const chatOn = (c) => c.chatOpen && (['pending', 'accepted'].includes(c.status) || c.msgs);
 function chatPrev(c) {
+  if (c.postpone) return ''; // la propuesta ya se explica en su bloque, sin duplicar
   const prev = chatOn(c) && (c.lastMsg || c.message);
   if (!prev) return '';
   return c.lastSys ? `<p class="lastmsg sys${c.unread ? ' new' : ''}">${esc(prev)}</p>` : `<p class="lastmsg${c.unread ? ' new' : ''}"><span data-nt>«${esc(prev)}»</span></p>`;
@@ -4209,9 +4224,17 @@ function postHTML(p) {
       <button class="more" data-close="${p.id}">Ocultar comentarios</button>` : ''}
   </article>`;
 }
+let statsMes = null;
+function statsHTML() {
+  if (!statsMes || !statsMes.ready || !statsMes.rows.length) return '';
+  const lab = { played: 'Más partidos', unbeaten: 'Invicto', rise: 'Mejor subida' };
+  return `<div class="box" style="margin-top:12px"><div class="label" style="color:var(--orange)">Últimos 30 días</div>
+    <div class="tiles" style="margin-top:10px">${statsMes.rows.map((r) => `<div class="tile"><b style="font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(first(r.name))}</b><span>${lab[r.k]} · </span><span>${esc(r.v)}</span></div>`).join('')}</div></div>`;
+}
 function paintFeed() {
   const body = document.getElementById('body'); if (!body) return;
-  body.innerHTML = `<div id="av-strip">${availStripHTML()}</div>` + (feedPosts.length ? `<div style="margin-top:12px">${feedPosts.map(postHTML).join('')}</div>` : '<div class="empty">Todavía no hay nada. Lanza el primer reto.</div>')
+  if (statsMes === null) { statsMes = { ready: false, rows: [] }; api('GET', 'stats-mes').then((d) => { statsMes = d; if (feedTab === 'actividad') paintFeed(); }).catch(() => {}); }
+  body.innerHTML = `<div id="av-strip">${availStripHTML()}</div>${statsHTML()}` + (feedPosts.length ? `<div style="margin-top:12px">${feedPosts.map(postHTML).join('')}</div>` : '<div class="empty">Todavía no hay nada. Lanza el primer reto.</div>')
     + (feedMore ? '<div style="text-align:center;margin-top:14px"><button class="btn sm ghost" id="more">Ver más</button></div>' : '');
   body.onclick = async (e) => {
     const b = e.target.closest('button'); if (!b) return;

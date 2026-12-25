@@ -1534,6 +1534,33 @@ on('GET', 'admin/predictions', async ({ req }) => {
   return { ready: true, matches: [...by.values()] };
 });
 
+/** Estadísticas limpias de los últimos 30 días: más partidos, invicto y mejor subida de nivel. */
+on('GET', 'stats-mes', async ({ req }) => {
+  await auth(req);
+  try {
+    const rows = await db()`select m.p1, m.p2, m.winner, m.p1_before, m.p1_after, m.p2_before, m.p2_after,
+        a.full_name as n1, b.full_name as n2
+      from matches m join players a on a.id = m.p1 and a.active join players b on b.id = m.p2 and b.active
+      where m.status = 'confirmed' and not m.walkover and m.played_on >= (now() at time zone 'Europe/Madrid')::date - 30`;
+    const by = new Map();
+    const get = (id, name) => { if (!by.has(id)) by.set(id, { id, name, played: 0, won: 0, rise: 0 }); return by.get(id); };
+    for (const m of rows) {
+      const a = get(m.p1, m.n1), b = get(m.p2, m.n2);
+      a.played++; b.played++;
+      if (m.winner === m.p1) a.won++; else if (m.winner === m.p2) b.won++;
+      if (m.p1_before != null && m.p1_after != null) a.rise += Number(m.p1_after) - Number(m.p1_before);
+      if (m.p2_before != null && m.p2_after != null) b.rise += Number(m.p2_after) - Number(m.p2_before);
+    }
+    const all = [...by.values()];
+    const top = (arr, k, v) => arr.length ? [{ k, name: arr[0].name, v: v(arr[0]) }] : [];
+    return { ready: true, rows: [
+      ...top([...all].sort((x, y) => y.played - x.played || y.won - x.won), 'played', (r) => `${r.played} partidos`),
+      ...top(all.filter((r) => r.played >= 2 && r.won === r.played).sort((x, y) => y.played - x.played), 'unbeaten', (r) => `${r.played} sin perder`),
+      ...top([...all].filter((r) => r.rise > 0).sort((x, y) => y.rise - x.rise), 'rise', (r) => `+${r.rise.toFixed(1)}`),
+    ] };
+  } catch (e) { return { ready: false, rows: [] }; }
+});
+
 on('GET', 'agenda', async ({ req, url }) => {
   const me = await auth(req);
   const from = String(url.searchParams.get('from') || madridToday());
