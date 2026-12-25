@@ -1735,7 +1735,7 @@ const EN = {/*DICT*/
   "Ha jugado todos sus partidos sin cancelar ninguno": "Has played all their matches without cancelling any",
   "Si cancelas a menudo con menos de 6 horas, tu perfil lo muestra.": "If you often cancel with less than 6 hours' notice, your profile shows it.",
   "Partidos aceptados que ha cancelado esta temporada": "Accepted matches cancelled this season",
-  "* ha cancelado # partidos esta temporada.": "$1 has cancelled $2 matches this season.",
+  "* ha cancelado # partidos con menos de 6 horas esta temporada.": "$1 has cancelled $2 matches with less than 6 hours' notice this season.",
   "Actividad:": "Activity:",
   "el club ve cuándo entraste por última vez y cuántos días has entrado, solo para organizar la liga. Los demás jugadores no lo ven.": "the club can see when you last opened the app and on how many days, only to run the league. Other players can't see it.",
   "Desde el día 30, punto extra si ganas a alguien 5 o más niveles por encima.": "From day 30, an extra point if you beat someone 5+ levels above you.",
@@ -3518,7 +3518,7 @@ function paintRetos(d, o) {
       <span style="min-width:0"><b style="display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.rival.name)}</b><span class="when">${c.options ? `${c.options.length} horas para elegir` : cap(fmtWhen(c.play_at))}</span></span></a>${chatHTML(c)}</div>${pillsHTML(c)}${chatPrev(c)}${c.status === 'pending' && isClosedDay(c.play_at) ? `<p class="closed-note">${I.lock}<span>${c.myTurn ? 'Ese día el club está cerrado: propón otra hora.' : 'Ese día el club está cerrado: tu rival tendrá que proponer otra hora.'}</span></p>` : ''}${inner}</div>`;
   let html = '';
   const sec = (title, items) => items ? `<div class="sec"><span class="label">${title}</span>${items}</div>` : '';
-  html += sec('Te toca responder', respond.map((c) => card(c, `${c.rival.flaky ? `<p class="flaky-note"><span aria-hidden="true">⚠️ </span>${esc(T(`${first(c.rival.name)} ha cancelado ${c.rival.cancels} partidos esta temporada.`))}</p>` : ''}
+  html += sec('Te toca responder', respond.map((c) => card(c, `${c.rival.flaky ? `<p class="flaky-note"><span aria-hidden="true">⚠️ </span>${esc(T(`${first(c.rival.name)} ha cancelado ${c.rival.cancels} partidos con menos de 6 horas esta temporada.`))}</p>` : ''}
     ${c.options ? `<p class="hint" style="margin:10px 2px 0;text-align:left">Te propone ${c.options.length} horas. Toca la que te vaya bien:</p><div class="pick-at">${c.options.filter((o) => !isClosedDay(o) && o > madridNow()).map((o) => `<button class="btn sm ghost" data-act="accept" data-id="${c.id}" data-at="${o}"><span>${(({ top, bottom }) => `${top} ${bottom}`)(dayChip(o.slice(0, 10)))} · ${o.slice(11, 16)}</span><span>Acepto</span></button>`).join('')}</div>` : ''}
     <div class="btns">${c.options ? `<a class="btn sm ghost" href="#/reto/${c.id}">Otra hora</a>` : isClosedDay(c.play_at) ? `<a class="btn sm" href="#/reto/${c.id}">Otra hora</a>` : `<button class="btn sm" data-act="accept" data-id="${c.id}">Acepto</button><a class="btn sm ghost" href="#/reto/${c.id}">Otra hora</a>`}<button class="btn sm ghost" data-act="reject" data-id="${c.id}" data-ch="${c.iAmChallenger ? 1 : 0}">No puedo</button></div>`)).join(''));
   html += sec('Resultados por confirmar', [
