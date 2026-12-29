@@ -762,6 +762,8 @@ const S = { token: null, me: null, season: null, todo: 0, cache: {}, signup: nul
 /* ── Idioma: español o inglés. La app está escrita en español y se traduce al pintar. ── */
 /*I18N-START*/
 const EN = {/*DICT*/
+  "Mínimo 5 partidos para las altas desde el 17 de diciembre.": "Minimum 5 matches for players who joined on or after 17 December.",
+  "Si al acabar la fase regular no has jugado 5, se anulan todos tus partidos: no cuentan ni para ti ni para tus rivales.": "If you haven't played 5 by the end of the regular phase, all your matches are cancelled: they count neither for you nor for your opponents.",
   "Si te diste de alta a partir del 17 de diciembre,": "If you joined on or after 17 December,",
   "tus primeros 5 partidos pueden ser contra cualquiera, y cualquiera puede retarte, para compensar que empiezas más tarde.": "your first 5 matches can be against anyone, and anyone can challenge you, to make up for starting later.",
   "¿Ya lo habéis jugado? Poner resultado": "Already played it? Enter the result",
@@ -4462,6 +4464,7 @@ function screenHow() {
     <div class="howbox"><ul>
       <li><b>Hasta el 16 de diciembre se podía retar a cualquier jugador.</b> Desde el 17, solo a tu grupo de la clasificación y al de justo encima: Oro (1.º–8.º) reta a Oro y Plata; Plata (9.º–16.º), a Plata y Oro; Bronce (17.º–24.º), a Bronce y Plata; Challenger (25.º en adelante), a Challenger y Bronce.</li>
       <li><b>Si te diste de alta a partir del 17 de diciembre,</b> tus primeros 5 partidos pueden ser contra cualquiera, y cualquiera puede retarte, para compensar que empiezas más tarde.</li>
+      <li><b>Mínimo 5 partidos para las altas desde el 17 de diciembre.</b> Si al acabar la fase regular no has jugado 5, se anulan todos tus partidos: no cuentan ni para ti ni para tus rivales.</li>
       <li><b>Tu rival tiene 3 días para responder.</b> Si no contesta, el reto caduca y no pierdes nada.</li>
       <li><b>Máximo 3 partidos por semana.</b></li>
       <li><b>Contra el mismo rival, 1 partido hasta el día 30.</b> Desde el día 30 podéis jugar la revancha, una vez.</li>
@@ -4526,6 +4529,7 @@ function screenPrivacy() {
     <ul>
       <li><b>Hasta el 16 de diciembre se podía retar a cualquier jugador.</b> Desde el 17, solo a tu grupo de la clasificación y al de justo encima: Oro (1.º–8.º) reta a Oro y Plata; Plata (9.º–16.º), a Plata y Oro; Bronce (17.º–24.º), a Bronce y Plata; Challenger (25.º en adelante), a Challenger y Bronce.</li>
       <li><b>Si te diste de alta a partir del 17 de diciembre,</b> tus primeros 5 partidos pueden ser contra cualquiera, y cualquiera puede retarte, para compensar que empiezas más tarde.</li>
+      <li><b>Mínimo 5 partidos para las altas desde el 17 de diciembre.</b> Si al acabar la fase regular no has jugado 5, se anulan todos tus partidos: no cuentan ni para ti ni para tus rivales.</li>
       <li><b>Tu rival tiene 3 días para responder.</b> Si no contesta, el reto caduca y no pasa nada.</li>
       <li><b>Cuentan como máximo 3 partidos por semana.</b></li>
       <li><b>Contra el mismo rival, 1 partido hasta el día 30.</b> Desde el día 30 se puede jugar la revancha, una vez. No hay más partidos entre los dos en la temporada.</li>
