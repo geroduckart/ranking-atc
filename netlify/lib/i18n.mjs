@@ -266,6 +266,8 @@ const EN = {/*DICT*/
   "Puedes proponer como mucho 3 horas.": "You can offer at most 3 times.",
   "* se ha apuntado a tu partido abierto.": "$1 joined your open match.",
   "Este partido abierto es solo para *. Tú estás en * (*).": "This open match is only for $1. You're in $2 ($3).",
+  "Con ese móvil no se puede crear una cuenta. Si crees que es un error, habla con el club.": "An account can't be created with that mobile number. If you think this is a mistake, talk to the club.",
+  "Ese móvil no se puede usar en el ranking. Si crees que es un error, habla con el club.": "That mobile number can't be used in the ranking. If you think this is a mistake, talk to the club.",
   "Ya tienes un reto abierto con *.": "You already have an open challenge with $1.",
   "La fase regular ha terminado: ya no se pueden crear retos.": "The regular phase is over: no more challenges can be created.",
   "Los retos se abren el *.": "Challenges open on $1.",

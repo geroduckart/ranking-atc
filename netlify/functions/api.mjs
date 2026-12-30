@@ -362,6 +362,8 @@ on('POST', 'signup', async ({ body }) => {
   const lvl = R.levelFromAttrs(attrs);
   const [dupU] = await sql`select 1 from players where username = ${username}`;
   if (dupU) fail('Ese usuario ya existe. Prueba con otro.');
+  const [blk] = await sql`select 1 from blocked_phones where phone = ${wa}`;
+  if (blk) fail('Con ese móvil no se puede crear una cuenta. Si crees que es un error, habla con el club.');
   const [dupP] = await sql`select active from players where phone = ${wa}`;
   if (dupP) fail(dupP.active ? 'Ya hay una cuenta con ese móvil. Si es tuya, pide en el club que te cambien el PIN.'
     : 'Ese móvil ya se usó en una cuenta dada de baja. Pide en el club que la reactiven.');
@@ -477,6 +479,8 @@ on('POST', 'me', async ({ req, body }) => {
     if (wa !== p.phone) {
       const [dup] = await sql`select 1 from players where phone = ${wa} and id <> ${p.id}`;
       if (dup) fail('Ya hay una cuenta con ese móvil.');
+      const [blk] = await sql`select 1 from blocked_phones where phone = ${wa}`;
+      if (blk) fail('Ese móvil no se puede usar en el ranking. Si crees que es un error, habla con el club.');
       upd.phone = wa; upd.wa_consent = true; upd.wa_consent_at = new Date(); upd.wa_consent_src = 'app';
     }
   }

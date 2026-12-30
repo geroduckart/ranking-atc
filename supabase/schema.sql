@@ -311,3 +311,11 @@ create trigger availability_closed_days before insert or update on availability
 -- ── Retos con varias horas y partido abierto (migración 2026-12-17) ──
 alter table challenges   add column if not exists alt_at timestamp[];                 -- otras horas propuestas (además de play_at)
 alter table availability add column if not exists open   boolean not null default false; -- el primero que se apunte, juega
+-- 30 dic 2026 · Móviles bloqueados: no se puede crear una cuenta (ni cambiar el móvil) con estos números.
+-- Se puede ejecutar más de una vez sin problema.
+create table if not exists blocked_phones (
+  phone      text primary key,          -- en formato waPhone (+34600000000)
+  reason     text,
+  created_at timestamptz not null default now()
+);
+alter table blocked_phones enable row level security;
