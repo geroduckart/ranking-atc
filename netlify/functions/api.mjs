@@ -143,6 +143,12 @@ async function season(sql = db()) {
   const shared = sql === db();
   if (shared && _season && Date.now() - _seasonAt < 15000) { await loadClosed(); return _season; }
   const [s] = await sql`select * from season where id = 1`;
+  // Temporada 1 alargada una semana por las Navidades (67 días, hasta el 24 ene)
+  // para que todo el mundo juegue sus 5 partidos; Másters 13–14 feb.
+  if (s && String(s.ends_on).slice(0, 10) === '2027-01-17') {
+    await sql`update season set ends_on = '2027-01-24', masters_end = '2027-02-14' where id = 1 and ends_on = '2027-01-17'`;
+    s.ends_on = '2027-01-24'; s.masters_end = '2027-02-14';
+  }
   await loadClosed();
   if (shared) { _season = s; _seasonAt = Date.now(); }
   return s;
